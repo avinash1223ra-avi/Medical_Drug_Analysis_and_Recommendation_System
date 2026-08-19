@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }} Medicines - MediCare Pharmacy{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'drugs:drug_list' %}">Medicines</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ category.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Category Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card" style="background: linear-gradient(135deg, var(--light-green), white); border: 2px solid var(--primary-green);">
+                <div class="card-body text-center py-4">
+                    <h1 class="display-5 fw-bold text-success mb-3">
+                        <i class="fas fa-pills"></i> {{ category.name }} Medicines
+                    </h1>
+                    <p class="lead text-muted mb-0">
+                        Browse our comprehensive collection of {{ category.name|lower }} medicines
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter Bar -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="search-container" style="background: white; border-radius: 25px; padding: 15px 25px; box-shadow: var(--shadow-medium); border: 2px solid var(--primary-green);">
+                <form method="get" action="{% url 'drugs:drug_search' %}" class="d-flex align-items-center">
+                    <i class="fas fa-search text-success me-3" style="font-size: 1.2rem;"></i>
+                    <input type="text" class="search-input" name="search" 
+                           placeholder="Search within {{ category.name|lower }} medicines..."
+                           style="border: none; outline: none; flex: 1; font-size: 1.1rem; background: transparent;">
+                    <input type="hidden" name="category" value="{{ category.id }}">
+                    <button type="submit" class="search-btn ms-3" style="background: var(--gradient-primary); border: none; border-radius: 20px; padding: 10px 25px; color: white; font-weight: 600;">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Count -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="text-success mb-0">
+                    <i class="fas fa-list"></i> 
+                    {% if drugs %}
+                        {{ drugs|length }} medicine{{ drugs|length|pluralize }} found
+                    {% else %}
+                        No medicines found
+                    {% endif %}
+                </h4>
+                <div class="d-flex align-items-center">
+                    <a href="{% url 'drugs:drug_list' %}" class="btn btn-outline-primary me-2">
+                        <i class="fas fa-arrow-left"></i> Back to All Medicines
+                    </a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'drugs:add_drug' %}" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Add Medicine
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Medicines Grid -->
+    {% if drugs %}
+        <div class="row g-4">
+            {% for drug in drugs %}
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="product-card" style="background: white; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-soft); transition: all 0.3s ease; margin-bottom: 20px; border: 2px solid transparent;">
+                        <a href="{% url 'drugs:drug_detail' drug.id %}" class="text-decoration-none">
+                            <div class="product-image" style="height: 200px; background: var(--gradient-primary); display: flex; align-items: center; justify-content: center; font-size: 4rem; color: white; position: relative; overflow: hidden;">
+                                <i class="fas fa-pills"></i>
+                                <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(45deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));"></div>
+                            </div>
+                            <div class="product-info" style="padding: 20px;">
+                                <h6 class="product-name" style="font-weight: bold; color: var(--dark-green); margin-bottom: 10px; font-size: 1.1rem;">
+                                    {{ drug.name }}
+                                </h6>
+                                <p class="text-muted mb-2" style="font-size: 0.9rem;">
+                                    <i class="fas fa-tag text-success"></i> {{ drug.generic_name|default:"Generic Medicine" }}
+                                </p>
+                                <p class="text-muted mb-2" style="font-size: 0.85rem;">
+                                    <i class="fas fa-industry text-info"></i> {{ drug.manufacturer|default:"Generic Pharma" }}
+                                </p>
+                                {% if drug.strength %}
+                                    <p class="text-muted mb-2" style="font-size: 0.85rem;">
+                                        <i class="fas fa-weight text-warning"></i> {{ drug.strength }}
+                                    </p>
+                                {% endif %}
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <span class="product-price" style="color: var(--accent-orange); font-weight: bold; font-size: 1.2rem;">
+                                        ₹299
+                                    </span>
+                                    <button class="btn btn-success btn-sm" style="border-radius: 15px; padding: 6px 15px;">
+                                        <i class="fas fa-cart-plus"></i> Add
+                                    </button>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if drugs.has_other_pages %}
+            <div class="row mt-5">
+                <div class="col-12">
+                    <nav aria-label="Medicines pagination">
+                        <ul class="pagination justify-content-center">
+                            {% if drugs.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1" style="border-radius: 20px; margin: 0 5px; border: 2px solid var(--primary-green); color: var(--primary-green);">
+                                        <i class="fas fa-angle-double-left"></i> First
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ drugs.previous_page_number }}" style="border-radius: 20px; margin: 0 5px; border: 2px solid var(--primary-green); color: var(--primary-green);">
+                                        <i class="fas fa-angle-left"></i> Previous
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                            {% for num in drugs.paginator.page_range %}
+                                {% if drugs.number == num %}
+                                    <li class="page-item active">
+                                        <span class="page-link" style="background: var(--gradient-primary); border: 2px solid var(--primary-green); border-radius: 20px; margin: 0 5px;">
+                                            {{ num }}
+                                        </span>
+                                    </li>
+                                {% elif num > drugs.number|add:'-3' and num < drugs.number|add:'3' %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ num }}" style="border-radius: 20px; margin: 0 5px; border: 2px solid var(--primary-green); color: var(--primary-green);">
+                                            {{ num }}
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if drugs.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ drugs.next_page_number }}" style="border-radius: 20px; margin: 0 5px; border: 2px solid var(--primary-green); color: var(--primary-green);">
+                                        Next <i class="fas fa-angle-right"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ drugs.paginator.num_pages }}" style="border-radius: 20px; margin: 0 5px; border: 2px solid var(--primary-green); color: var(--primary-green);">
+                                        Last <i class="fas fa-angle-double-right"></i>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <!-- No Results -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card text-center py-5" style="background: linear-gradient(135deg, var(--light-green), white); border: 2px solid var(--primary-green);">
+                    <div class="card-body">
+                        <i class="fas fa-search" style="font-size: 4rem; color: var(--primary-green); margin-bottom: 20px;"></i>
+                        <h3 class="text-success mb-3">No Medicines Found</h3>
+                        <p class="text-muted mb-4">
+                            We couldn't find any medicines in the {{ category.name }} category at the moment.
+                        </p>
+                        <div class="d-flex justify-content-center gap-3">
+                            <a href="{% url 'drugs:drug_list' %}" class="btn btn-primary">
+                                <i class="fas fa-list"></i> Browse All Medicines
+                            </a>
+                            <a href="{% url 'drugs:drug_search' %}" class="btn btn-outline-success">
+                                <i class="fas fa-search"></i> Search Medicines
+                            </a>
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'drugs:add_drug' %}" class="btn btn-success">
+                                    <i class="fas fa-plus"></i> Add Medicine
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Related Categories -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="section-title" style="color: var(--dark-green); font-weight: bold; margin-bottom: 30px; text-align: center; position: relative;">
+                <i class="fas fa-th-large text-success me-2"></i>Browse Other Categories
+                <div style="position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 50px; height: 3px; background: var(--secondary-orange);"></div>
+            </h3>
+            <div class="row g-3">
+                <div class="col-lg-2 col-md-3 col-sm-4 col-6">
+                    <a href="{% url 'drugs:drug_search' %}?search=pain relief" class="text-decoration-none">
+                        <div class="category-card" style="background: white; border-radius: 20px; padding: 25px; text-align: center; box-shadow: var(--shadow-soft); transition: all 0.3s ease; margin-bottom: 20px; border: 3px solid transparent; position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--gradient-primary);"></div>
+                            <i class="fas fa-bandage" style="font-size: 3rem; color: var(--primary-green); margin-bottom: 15px;"></i>
+                            <h6 style="color: var(--dark-green); font-weight: 600;">Pain Relief</h6>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-3 col-sm-4 col-6">
+                    <a href="{% url 'drugs:drug_search' %}?search=cold flu" class="text-decoration-none">
+                        <div class="category-card" style="background: white; border-radius: 20px; padding: 25px; text-align: center; box-shadow: var(--shadow-soft); transition: all 0.3s ease; margin-bottom: 20px; border: 3px solid transparent; position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--gradient-primary);"></div>
+                            <i class="fas fa-thermometer-half" style="font-size: 3rem; color: var(--primary-green); margin-bottom: 15px;"></i>
+                            <h6 style="color: var(--dark-green); font-weight: 600;">Cold & Flu</h6>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-3 col-sm-4 col-6">
+                    <a href="{% url 'drugs:drug_search' %}?search=diabetes" class="text-decoration-none">
+                        <div class="category-card" style="background: white; border-radius: 20px; padding: 25px; text-align: center; box-shadow: var(--shadow-soft); transition: all 0.3s ease; margin-bottom: 20px; border: 3px solid transparent; position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--gradient-primary);"></div>
+                            <i class="fas fa-heartbeat" style="font-size: 3rem; color: var(--primary-green); margin-bottom: 15px;"></i>
+                            <h6 style="color: var(--dark-green); font-weight: 600;">Diabetes Care</h6>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-3 col-sm-4 col-6">
+                    <a href="{% url 'drugs:drug_search' %}?search=heart" class="text-decoration-none">
+                        <div class="category-card" style="background: white; border-radius: 20px; padding: 25px; text-align: center; box-shadow: var(--shadow-soft); transition: all 0.3s ease; margin-bottom: 20px; border: 3px solid transparent; position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--gradient-primary);"></div>
+                            <i class="fas fa-heart" style="font-size: 3rem; color: var(--primary-green); margin-bottom: 15px;"></i>
+                            <h6 style="color: var(--dark-green); font-weight: 600;">Heart Care</h6>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-3 col-sm-4 col-6">
+                    <a href="{% url 'drugs:drug_search' %}?search=skin" class="text-decoration-none">
+                        <div class="category-card" style="background: white; border-radius: 20px; padding: 25px; text-align: center; box-shadow: var(--shadow-soft); transition: all 0.3s ease; margin-bottom: 20px; border: 3px solid transparent; position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--gradient-primary);"></div>
+                            <i class="fas fa-hand-holding-medical" style="font-size: 3rem; color: var(--primary-green); margin-bottom: 15px;"></i>
+                            <h6 style="color: var(--dark-green); font-weight: 600;">Skin Care</h6>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-3 col-sm-4 col-6">
+                    <a href="{% url 'drugs:drug_search' %}?search=fever" class="text-decoration-none">
+                        <div class="category-card" style="background: white; border-radius: 20px; padding: 25px; text-align: center; box-shadow: var(--shadow-soft); transition: all 0.3s ease; margin-bottom: 20px; border: 3px solid transparent; position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--gradient-primary);"></div>
+                            <i class="fas fa-temperature-high" style="font-size: 3rem; color: var(--primary-green); margin-bottom: 15px;"></i>
+                            <h6 style="color: var(--dark-green); font-weight: 600;">Fever</h6>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.product-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: var(--shadow-strong);
+    border-color: var(--primary-green);
+}
+
+.category-card:hover {
+    transform: translateY(-8px) scale(1.05);
+    box-shadow: var(--shadow-strong);
+    border-color: var(--primary-green);
+}
+
+.page-link:hover {
+    background: var(--light-green) !important;
+    color: var(--dark-green) !important;
+    border-color: var(--primary-green) !important;
+}
+
+@media (max-width: 768px) {
+    .product-card {
+        margin-bottom: 15px;
+    }
+    
+    .category-card {
+        padding: 20px 15px !important;
+    }
+    
+    .category-card i {
+        font-size: 2.5rem !important;
+    }
+    
+    .category-card h6 {
+        font-size: 0.9rem !important;
+    }
+}
+</style>
+{% endblock %}

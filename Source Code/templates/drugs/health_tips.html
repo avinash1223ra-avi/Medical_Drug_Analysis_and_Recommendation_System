@@ -1,0 +1,447 @@
+{% extends 'base.html' %}
+
+{% block title %}Health Tips - Ask Health Expert{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'drugs:drug_list' %}">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Health Tips</li>
+        </ol>
+    </nav>
+
+    <!-- Header Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card" style="background: linear-gradient(135deg, var(--light-green), white); border: 2px solid var(--warning-yellow);">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-lightbulb" style="font-size: 5rem; color: var(--warning-yellow); margin-bottom: 20px;"></i>
+                    <h1 class="display-4 fw-bold text-warning mb-3">Health Tips</h1>
+                    <p class="lead text-muted mb-4">
+                        Ask anything about your health. Get trusted answers directly from our medical experts.
+                    </p>
+                    <div class="row justify-content-center">
+                        <div class="col-md-8">
+                            <div class="alert alert-warning">
+                                <i class="fas fa-user-md"></i>
+                                <strong>Expert Advice:</strong> Our certified medical experts are here to help you with any health-related questions.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ask Health Expert Form -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-lg">
+                <div class="card-header" style="background: var(--gradient-secondary); color: white;">
+                    <h4 class="mb-0">
+                        <i class="fas fa-comment-medical"></i> Ask Health Expert
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form id="healthExpertForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-user text-warning"></i> Your Name *
+                                    </label>
+                                    <input type="text" name="name" id="userName" class="form-control" placeholder="Enter your name" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-envelope text-warning"></i> Email Address *
+                                    </label>
+                                    <input type="email" name="email" id="userEmail" class="form-control" placeholder="Enter your email" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-phone text-warning"></i> Contact Number *
+                                    </label>
+                                    <input type="tel" name="phone" id="userPhone" class="form-control" placeholder="Enter contact number" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-tag text-warning"></i> Question Category *
+                                    </label>
+                                    <select name="category" id="questionCategory" class="form-control" required>
+                                        <option value="">Select category</option>
+                                        <option value="general">General Health</option>
+                                        <option value="medication">Medication & Drugs</option>
+                                        <option value="nutrition">Nutrition & Diet</option>
+                                        <option value="exercise">Exercise & Fitness</option>
+                                        <option value="mental">Mental Health</option>
+                                        <option value="prevention">Disease Prevention</option>
+                                        <option value="symptoms">Symptoms & Diagnosis</option>
+                                        <option value="emergency">Emergency Care</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-question-circle text-warning"></i> Your Health Question *
+                            </label>
+                            <textarea name="question" id="healthQuestion" class="form-control" rows="5" placeholder="Ask your health question in detail. Be as specific as possible to get the best advice." required></textarea>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-info-circle text-warning"></i> Additional Information (Optional)
+                            </label>
+                            <textarea name="additional_info" id="additionalInfo" class="form-control" rows="3" placeholder="Any additional context, symptoms, or information that might help our experts provide better advice"></textarea>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="form-label">
+                                <i class="fas fa-clock text-warning"></i> Response Preference *
+                            </label>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="response_type" id="emailResponse" value="email" checked>
+                                        <label class="form-check-label" for="emailResponse">
+                                            <i class="fas fa-envelope"></i> Email Response
+                                        </label>
+                                        <small class="d-block text-muted">Get detailed response via email</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="response_type" id="phoneResponse" value="phone">
+                                        <label class="form-check-label" for="phoneResponse">
+                                            <i class="fas fa-phone"></i> Phone Call
+                                        </label>
+                                        <small class="d-block text-muted">Normal priority call back</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="response_type" id="urgentResponse" value="urgent">
+                                        <label class="form-check-label text-danger" for="urgentResponse">
+                                            <i class="fas fa-exclamation-triangle"></i> Urgent
+                                        </label>
+                                        <small class="d-block text-danger">Critical situation - immediate attention</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="button" class="btn btn-secondary me-md-2" onclick="history.back()">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </button>
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="fas fa-paper-plane"></i> Ask Health Expert
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popular Health Tips -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="section-title text-center mb-4">
+                <i class="fas fa-star text-warning me-2"></i>Popular Health Tips
+            </h3>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card h-100 border-warning">
+                        <div class="card-body">
+                            <i class="fas fa-heart" style="font-size: 2rem; color: var(--warning-yellow); margin-bottom: 15px;"></i>
+                            <h5 class="card-title">Heart Health</h5>
+                            <p class="card-text">Maintain a healthy heart with regular exercise, balanced diet, and regular checkups.</p>
+                            <small class="text-muted">Dr. Sarah Johnson, Cardiologist</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 border-warning">
+                        <div class="card-body">
+                            <i class="fas fa-apple-alt" style="font-size: 2rem; color: var(--warning-yellow); margin-bottom: 15px;"></i>
+                            <h5 class="card-title">Nutrition Tips</h5>
+                            <p class="card-text">Eat a variety of fruits, vegetables, and whole grains for optimal nutrition and health.</p>
+                            <small class="text-muted">Dr. Michael Chen, Nutritionist</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 border-warning">
+                        <div class="card-body">
+                            <i class="fas fa-running" style="font-size: 2rem; color: var(--warning-yellow); margin-bottom: 15px;"></i>
+                            <h5 class="card-title">Exercise Benefits</h5>
+                            <p class="card-text">Regular physical activity helps prevent chronic diseases and improves mental health.</p>
+                            <small class="text-muted">Dr. Emily Davis, Sports Medicine</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expert Team -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="section-title text-center mb-4">
+                <i class="fas fa-users text-warning me-2"></i>Our Expert Team
+            </h3>
+            <div class="row g-4">
+                <div class="col-md-3 col-sm-6">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="fas fa-user-md" style="font-size: 3rem; color: var(--warning-yellow); margin-bottom: 15px;"></i>
+                            <h6>Dr. Sarah Johnson</h6>
+                            <small class="text-muted">Cardiologist</small>
+                            <p class="mt-2 small">Specializes in heart health and cardiovascular diseases.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="fas fa-user-md" style="font-size: 3rem; color: var(--warning-yellow); margin-bottom: 15px;"></i>
+                            <h6>Dr. Michael Chen</h6>
+                            <small class="text-muted">Nutritionist</small>
+                            <p class="mt-2 small">Expert in nutrition, diet planning, and healthy eating.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="fas fa-user-md" style="font-size: 3rem; color: var(--warning-yellow); margin-bottom: 15px;"></i>
+                            <h6>Dr. Emily Davis</h6>
+                            <small class="text-muted">Sports Medicine</small>
+                            <p class="mt-2 small">Specializes in exercise, fitness, and sports-related health.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="fas fa-user-md" style="font-size: 3rem; color: var(--warning-yellow); margin-bottom: 15px;"></i>
+                            <h6>Dr. Robert Wilson</h6>
+                            <small class="text-muted">General Medicine</small>
+                            <p class="mt-2 small">General practitioner with expertise in preventive care.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="section-title text-center mb-4">
+                <i class="fas fa-question-circle text-warning me-2"></i>Frequently Asked Questions
+            </h3>
+            <div class="accordion" id="healthTipsFAQ">
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingOne">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                            How quickly will I get a response?
+                        </button>
+                    </h2>
+                    <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#healthTipsFAQ">
+                        <div class="accordion-body">
+                            Most questions receive a response within 24 hours. Urgent questions are prioritized and typically receive responses within 2-4 hours.
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingTwo">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                            Is this service free?
+                        </button>
+                    </h2>
+                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#healthTipsFAQ">
+                        <div class="accordion-body">
+                            Yes, our health tips and expert consultation service is completely free for all users.
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingThree">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                            Can I ask about specific medications?
+                        </button>
+                    </h2>
+                    <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#healthTipsFAQ">
+                        <div class="accordion-body">
+                            Yes, our experts can provide general information about medications, but always consult your doctor before making any changes to your medication regimen.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('healthExpertForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Get form data
+    const formData = new FormData(this);
+    const responseType = formData.get('response_type');
+    const name = formData.get('name');
+    const email = formData.get('email');
+    const phone = formData.get('phone');
+    const category = formData.get('category');
+    const question = formData.get('question');
+    const additionalInfo = formData.get('additional_info');
+    
+    // Prepare message content
+    const messageBody = `
+Health Question from AI MediCare Pharmacy
+==========================================
+
+Patient Information:
+- Name: ${name}
+- Email: ${email}
+- Phone: ${phone}
+- Category: ${category}
+
+Question:
+${question}
+
+Additional Information:
+${additionalInfo || 'None provided'}
+
+==========================================
+Please respond as soon as possible.
+`;
+    
+    // Route based on response type
+    if (responseType === 'email') {
+        // Redirect to Gmail/Outlook with pre-filled email
+        const subject = encodeURIComponent(`Health Question from ${name} - ${category}`);
+        const body = encodeURIComponent(messageBody);
+        const mailtoLink = `mailto:avinashchowdary1223ra@gmail.com?subject=${subject}&body=${body}`;
+        
+        // Show message and redirect
+        alert(`✓ Redirecting to your email client...\n\nYou will be able to send your health question directly to our expert team at:\navinashchowdary1223ra@gmail.com`);
+        
+        // Open email client
+        window.location.href = mailtoLink;
+        
+    } else if (responseType === 'phone') {
+        // Redirect to WhatsApp with normal priority message
+        const whatsappMessage = encodeURIComponent(
+`🏥 *Health Consultation Request*
+
+*Patient Information:*
+Name: ${name}
+Email: ${email}
+Phone: ${phone}
+Category: ${category}
+
+*Question:*
+${question}
+
+*Additional Information:*
+${additionalInfo || 'None provided'}
+
+_Please call me back for consultation. Normal priority._`
+        );
+        
+        const whatsappLink = `https://wa.me/919515222383?text=${whatsappMessage}`;
+        
+        // Show message and redirect
+        alert(`📞 Redirecting to WhatsApp...\n\nYou will be able to send your consultation request directly to:\n+91-9515222383\n\nOur expert will call you back within 2-4 hours.`);
+        
+        // Open WhatsApp
+        window.open(whatsappLink, '_blank');
+        
+    } else if (responseType === 'urgent') {
+        // Redirect to WhatsApp with URGENT/CRITICAL alert
+        const urgentWhatsappMessage = encodeURIComponent(
+`🚨 *URGENT - CRITICAL HEALTH SITUATION* 🚨
+
+⚠️ *IMMEDIATE ATTENTION REQUIRED* ⚠️
+
+*Patient Information:*
+Name: ${name}
+Email: ${email}
+Phone: ${phone}
+Category: ${category}
+
+*URGENT Question:*
+${question}
+
+*Additional Information:*
+${additionalInfo || 'None provided'}
+
+🚨 *This is a critical situation. Please respond within 30-60 minutes.*
+
+_If this is life-threatening, please call emergency services (108/112) immediately!_`
+        );
+        
+        const urgentWhatsappLink = `https://wa.me/919515222383?text=${urgentWhatsappMessage}`;
+        
+        // Show urgent alert and redirect
+        const confirmUrgent = confirm(
+`🚨 URGENT REQUEST 🚨
+
+You are about to send an URGENT health concern marked as CRITICAL.
+
+This will notify our medical expert immediately for emergency response within 30-60 minutes.
+
+⚠️ IMPORTANT: If this is a life-threatening emergency (chest pain, difficulty breathing, severe bleeding, etc.), please call emergency services immediately:
+• Ambulance: 108 or 112
+• Do not wait for callback
+
+Do you want to proceed with sending this URGENT request via WhatsApp?`
+        );
+        
+        if (confirmUrgent) {
+            // Open WhatsApp with urgent message
+            window.open(urgentWhatsappLink, '_blank');
+        } else {
+            return; // User cancelled
+        }
+    }
+    
+    // Reset form after a short delay
+    setTimeout(() => {
+        this.reset();
+    }, 1000);
+});
+
+// Add animation styles
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideIn {
+        from {
+            transform: translateX(400px);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

@@ -1,0 +1,18 @@
+# Drug Analyzer System - Python Dependencies
+# Install using: pip install -r requirements.txt
+
+# Web Framework
+Django==4.2.7
+
+# Image Processing
+Pillow>=9.0.0
+
+# Enhanced Form Rendering
+django-crispy-forms>=2.0
+crispy-bootstrap5>=0.7
+
+# Environment Variable Management
+python-decouple>=3.8
+
+# Static file serving for production
+whitenoise==6.6.0

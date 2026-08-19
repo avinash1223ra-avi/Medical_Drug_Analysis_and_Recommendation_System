@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}Medicine Recommendations - Prescription #{{ prescription.id }}{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card" style="background: var(--gradient-primary); color: white;">
+                <div class="card-body text-center py-5">
+                    <h1 class="display-4 fw-bold mb-3">
+                        <i class="fas fa-pills"></i> AI-Powered Medicine Recommendations
+                    </h1>
+                    <p class="lead mb-0">
+                        Prescription #{{ prescription.id }} - {{ prescription.patient_name }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prescription Summary -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-file-medical"></i> Prescription Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Patient:</strong> {{ prescription.patient_name }}</p>
+                            <p><strong>Age:</strong> {{ prescription.patient_age }} years</p>
+                            <p><strong>Gender:</strong> {{ prescription.get_patient_gender_display }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Uploaded:</strong> {{ prescription.uploaded_at|date:"M d, Y H:i" }}</p>
+                            <p><strong>Status:</strong> 
+                                <span class="badge bg-{{ prescription.get_status_badge_class }}">
+                                    {{ prescription.get_status_display }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                    {% if prescription.medical_conditions %}
+                    <hr>
+                    <p><strong>Medical Conditions:</strong></p>
+                    <p class="text-muted">{{ prescription.medical_conditions }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="fas fa-image"></i> Prescription Image</h6>
+                </div>
+                <div class="card-body text-center">
+                    {% if prescription.prescription_image %}
+                        <img src="{{ prescription.prescription_image.url }}" alt="Prescription" class="img-fluid rounded" style="max-height: 200px;">
+                        <div class="mt-2">
+                            <a href="{{ prescription.prescription_image.url }}" target="_blank" class="btn btn-sm btn-outline-success">
+                                <i class="fas fa-expand"></i> View Full Size
+                            </a>
+                        </div>
+                    {% else %}
+                        <i class="fas fa-file-image fa-5x text-muted"></i>
+                        <p class="text-muted mt-2">No image uploaded</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommended Medicines -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-star"></i> Recommended Medicines ({{ recommendations|length }})
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if recommendations %}
+                        <div class="row">
+                            {% for rec in recommendations %}
+                                <div class="col-md-4 col-lg-3 mb-4">
+                                    <div class="card h-100 medicine-card">
+                                        <div class="card-body">
+                                            <div class="medicine-icon text-center mb-3">
+                                                <i class="fas fa-pills fa-3x text-success"></i>
+                                            </div>
+                                            <h6 class="card-title text-success">{{ rec.drug.name }}</h6>
+                                            <p class="text-muted small mb-2">{{ rec.drug.generic_name }}</p>
+                                            <p class="text-muted small mb-2">
+                                                <i class="fas fa-tag"></i> {{ rec.drug.category.name }}
+                                            </p>
+                                            <p class="text-muted small mb-2">
+                                                <i class="fas fa-industry"></i> {{ rec.drug.manufacturer }}
+                                            </p>
+                                            <p class="text-muted small mb-3">
+                                                <strong>Strength:</strong> {{ rec.drug.strength }}
+                                            </p>
+                                            
+                                            <!-- Recommendation Reason -->
+                                            <div class="alert alert-info py-2 px-2 small mb-3">
+                                                <i class="fas fa-info-circle"></i> {{ rec.reason }}
+                                            </div>
+                                            
+                                            <!-- Match Type Badge -->
+                                            {% if rec.match_type == 'exact' %}
+                                                <span class="badge bg-success mb-2">Exact Match</span>
+                                            {% elif rec.match_type == 'condition' %}
+                                                <span class="badge bg-primary mb-2">Condition Match</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary mb-2">Recommended</span>
+                                            {% endif %}
+                                            
+                                            <div class="d-grid gap-2">
+                                                <a href="{% url 'drugs:drug_detail' rec.drug.id %}" class="btn btn-sm btn-outline-success">
+                                                    <i class="fas fa-eye"></i> View Details
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-search fa-5x text-muted mb-3"></i>
+                            <h5 class="text-muted">No recommendations available yet</h5>
+                            <p class="text-muted">Our pharmacist will review your prescription and add recommendations soon.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="mb-4">What would you like to do next?</h5>
+                    <div class="row justify-content-center">
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'drugs:prescription_detail' prescription.id %}" class="btn btn-info btn-lg w-100">
+                                <i class="fas fa-file-alt"></i><br>View Full Details
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'drugs:upload_prescription' %}" class="btn btn-success btn-lg w-100">
+                                <i class="fas fa-plus"></i><br>Upload Another
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'drugs:my_prescriptions' %}" class="btn btn-warning btn-lg w-100">
+                                <i class="fas fa-list"></i><br>My Prescriptions
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'drugs:contact' %}" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-phone"></i><br>Contact Us
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.medicine-card {
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.medicine-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 166, 81, 0.2);
+    border-color: var(--primary-green);
+}
+
+.medicine-icon {
+    transition: transform 0.3s ease;
+}
+
+.medicine-card:hover .medicine-icon {
+    transform: scale(1.1);
+}
+</style>
+{% endblock %}

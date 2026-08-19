@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block title %}Industry Dashboard - Drug Analyzer{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-industry"></i> Industry Dashboard</h1>
+            <a href="{% url 'industry:edit_profile' %}" class="btn btn-outline-primary">
+                <i class="fas fa-edit"></i> Edit Profile
+            </a>
+        </div>
+
+        <!-- Profile Information -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-user-tie"></i> Profile Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Employee ID:</strong> {{ profile.employee_id }}</p>
+                                <p><strong>Position:</strong> {{ profile.position }}</p>
+                                <p><strong>Department:</strong> {{ profile.department }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Company:</strong> {{ profile.company }}</p>
+                                <p><strong>Experience:</strong> {{ profile.years_experience }} years</p>
+                                <p><strong>Specialization:</strong> {{ profile.specialization|default:"Not specified" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-bar"></i> Quality Metrics</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <div class="row">
+                            <div class="col-6">
+                                <h3 class="text-success">{{ passed_qc }}</h3>
+                                <small class="text-muted">Passed Tests</small>
+                            </div>
+                            <div class="col-6">
+                                <h3 class="text-danger">{{ failed_qc }}</h3>
+                                <small class="text-muted">Failed Tests</small>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-12">
+                                <h4 class="text-warning">{{ pending_qc }}</h4>
+                                <small class="text-muted">Pending Tests</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-tools"></i> Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 mb-2">
+                                <a href="{% url 'industry:add_quality_control' %}" class="btn btn-primary w-100">
+                                    <i class="fas fa-flask"></i><br>Add Quality Control
+                                </a>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <a href="{% url 'industry:add_manufacturing_record' %}" class="btn btn-success w-100">
+                                    <i class="fas fa-industry"></i><br>Manufacturing Record
+                                </a>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <a href="{% url 'industry:add_compliance_record' %}" class="btn btn-warning w-100">
+                                    <i class="fas fa-shield-alt"></i><br>Compliance Record
+                                </a>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <a href="{% url 'industry:generate_report' %}" class="btn btn-info w-100">
+                                    <i class="fas fa-chart-line"></i><br>Generate Report
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-vial"></i> Recent Quality Control</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_qc %}
+                            {% for qc in recent_qc %}
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <strong>{{ qc.drug.name }}</strong>
+                                        <br>
+                                        <small class="text-muted">Batch: {{ qc.batch_number }} - {{ qc.test_date|date:"M d, Y" }}</small>
+                                    </div>
+                                    <span class="badge {% if qc.status == 'passed' %}bg-success{% elif qc.status == 'failed' %}bg-danger{% else %}bg-warning{% endif %}">
+                                        {{ qc.get_status_display }}
+                                    </span>
+                                </div>
+                                {% if not forloop.last %}<hr>{% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted text-center">No quality control records yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-cogs"></i> Recent Manufacturing</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_manufacturing %}
+                            {% for record in recent_manufacturing %}
+                                <div class="mb-2">
+                                    <strong>{{ record.drug.name }}</strong>
+                                    <br>
+                                    <small class="text-muted">
+                                        Batch: {{ record.batch_number }} - 
+                                        {{ record.quantity_produced }} {{ record.unit_of_measure }} - 
+                                        {{ record.production_date|date:"M d, Y" }}
+                                    </small>
+                                </div>
+                                {% if not forloop.last %}<hr>{% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted text-center">No manufacturing records yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Compliance Alerts -->
+        {% if due_reviews %}
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card border-warning">
+                        <div class="card-header bg-warning text-dark">
+                            <h5><i class="fas fa-exclamation-triangle"></i> Compliance Reviews Due</h5>
+                        </div>
+                        <div class="card-body">
+                            {% for review in due_reviews %}
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <strong>{{ review.drug.name }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ review.get_compliance_type_display }} - Due: {{ review.next_review_date|date:"M d, Y" }}</small>
+                                    </div>
+                                    <a href="{% url 'industry:compliance_records' %}" class="btn btn-warning btn-sm">
+                                        <i class="fas fa-eye"></i> Review
+                                    </a>
+                                </div>
+                                {% if not forloop.last %}<hr>{% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

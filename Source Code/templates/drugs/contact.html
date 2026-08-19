@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us - AI MediCare Pharmacy{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Hero Section -->
+    <div class="text-center mb-5 fade-in-up">
+        <h1 class="display-4 text-success mb-3">
+            <i class="fas fa-phone-alt"></i> Contact Us
+        </h1>
+        <p class="lead text-muted">We're here to help! Reach out to us anytime</p>
+    </div>
+
+    <!-- Contact Cards -->
+    <div class="row mb-5">
+        <div class="col-md-4 mb-4 fade-in-left">
+            <div class="card h-100 border-success shadow-sm contact-card">
+                <div class="card-body text-center">
+                    <div class="contact-icon mb-3">
+                        <i class="fas fa-phone-alt fa-3x text-success"></i>
+                    </div>
+                    <h5 class="card-title">Call Us</h5>
+                    <p class="text-muted">Available 24/7 for your queries</p>
+                    <a href="tel:+919515222383" class="btn btn-success">
+                        <i class="fas fa-phone"></i> +91-9515222383
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4 fade-in-up">
+            <div class="card h-100 border-info shadow-sm contact-card">
+                <div class="card-body text-center">
+                    <div class="contact-icon mb-3">
+                        <i class="fas fa-envelope fa-3x text-info"></i>
+                    </div>
+                    <h5 class="card-title">Email Us</h5>
+                    <p class="text-muted">Get response within 24 hours</p>
+                    <a href="mailto:avinashchowdary1223ra@gmail.com" class="btn btn-info">
+                        <i class="fas fa-envelope"></i> Send Email
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4 fade-in-right">
+            <div class="card h-100 border-success shadow-sm contact-card">
+                <div class="card-body text-center">
+                    <div class="contact-icon mb-3">
+                        <i class="fab fa-whatsapp fa-3x text-success"></i>
+                    </div>
+                    <h5 class="card-title">WhatsApp</h5>
+                    <p class="text-muted">Quick chat support</p>
+                    <a href="https://wa.me/919515222383" target="_blank" class="btn btn-success">
+                        <i class="fab fa-whatsapp"></i> Chat Now
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Form and Info -->
+    <div class="row">
+        <!-- Contact Form -->
+        <div class="col-lg-7 mb-4">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-comment-dots"></i> Send Us a Message</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form id="contactForm">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">Subject</label>
+                            <select class="form-select" id="subject" required>
+                                <option value="">Choose...</option>
+                                <option value="order">Order Inquiry</option>
+                                <option value="prescription">Prescription Upload</option>
+                                <option value="delivery">Delivery Status</option>
+                                <option value="product">Product Information</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Message</label>
+                            <textarea class="form-control" id="message" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-paper-plane"></i> Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="col-lg-5 mb-4">
+            <div class="card shadow-lg border-0 h-100">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0"><i class="fas fa-info-circle"></i> Contact Information</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="contact-info-item mb-4">
+                        <h6 class="text-success"><i class="fas fa-map-marker-alt"></i> Address</h6>
+                        <p class="text-muted">AI MediCare Pharmacy<br>Healthcare District<br>India</p>
+                    </div>
+                    <div class="contact-info-item mb-4">
+                        <h6 class="text-success"><i class="fas fa-phone"></i> Phone</h6>
+                        <p class="text-muted">+91-9515222383</p>
+                    </div>
+                    <div class="contact-info-item mb-4">
+                        <h6 class="text-success"><i class="fas fa-envelope"></i> Email</h6>
+                        <p class="text-muted">avinashchowdary1223ra@gmail.com</p>
+                    </div>
+                    <div class="contact-info-item mb-4">
+                        <h6 class="text-success"><i class="fas fa-clock"></i> Business Hours</h6>
+                        <p class="text-muted">
+                            Monday - Saturday: 8:00 AM - 10:00 PM<br>
+                            Sunday: 9:00 AM - 9:00 PM<br>
+                            <span class="badge bg-success">24/7 Emergency Support</span>
+                        </p>
+                    </div>
+                    <div class="social-links mt-4">
+                        <h6 class="text-success"><i class="fas fa-share-alt"></i> Follow Us</h6>
+                        <div class="d-flex gap-3">
+                            <a href="#" class="btn btn-outline-primary btn-sm">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-info btn-sm">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-danger btn-sm">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-primary btn-sm">
+                                <i class="fab fa-linkedin-in"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Contact Options -->
+    <div class="card bg-light border-success shadow-lg mt-5">
+        <div class="card-body text-center py-5">
+            <h3 class="text-success mb-4">
+                <i class="fas fa-headset"></i> Need Immediate Assistance?
+            </h3>
+            <div class="row justify-content-center">
+                <div class="col-md-3 mb-3">
+                    <a href="tel:+919515222383" class="btn btn-success btn-lg w-100">
+                        <i class="fas fa-phone-volume"></i><br>Call Now
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="https://wa.me/919515222383" target="_blank" class="btn btn-success btn-lg w-100">
+                        <i class="fab fa-whatsapp"></i><br>WhatsApp
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="mailto:avinashchowdary1223ra@gmail.com" class="btn btn-info btn-lg w-100">
+                        <i class="fas fa-envelope"></i><br>Email
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'drugs:help' %}" class="btn btn-warning btn-lg w-100">
+                        <i class="fas fa-question-circle"></i><br>Help Center
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.contact-card {
+    transition: all 0.3s ease;
+}
+
+.contact-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 10px 30px rgba(0, 166, 81, 0.3) !important;
+}
+
+.contact-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--light-green), white);
+    border-radius: 50%;
+}
+
+.contact-info-item {
+    padding: 15px;
+    background: linear-gradient(135deg, #f8f9fa, white);
+    border-radius: 10px;
+    border-left: 4px solid var(--primary-green);
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.fade-in-left {
+    animation: fadeInLeft 0.6s ease-out;
+}
+
+.fade-in-right {
+    animation: fadeInRight 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+</style>
+
+<script>
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const name = document.getElementById('name').value;
+    const email = document.getElementById('email').value;
+    const phone = document.getElementById('phone').value;
+    const subject = document.getElementById('subject').value;
+    const message = document.getElementById('message').value;
+    
+    // Show success message
+    alert(`Thank you ${name}! Your message has been received.\n\nWe'll get back to you soon at ${email} or ${phone}.\n\nFor immediate assistance:\nCall: +91-9515222383\nEmail: avinashchowdary1223ra@gmail.com\nWhatsApp: +91-9515222383`);
+    
+    // Reset form
+    this.reset();
+});
+</script>
+
+{% endblock %}

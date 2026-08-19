@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ quiz.title }} - Quiz{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'drugs:drug_list' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'training:modules' %}">Training Modules</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'training:module_detail' quiz.module.id %}">{{ quiz.module.title }}</a></li>
+            <li class="breadcrumb-item active">{{ quiz.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-lg border-0">
+                <div class="card-header" style="background: linear-gradient(135deg, var(--warning-yellow), var(--accent-orange)); color: white; padding: 25px;">
+                    <h2 class="mb-2"><i class="fas fa-clipboard-list"></i> {{ quiz.title }}</h2>
+                    <p class="mb-0">{{ quiz.description }}</p>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Quiz Info -->
+                    <div class="alert alert-warning">
+                        <div class="row text-center">
+                            <div class="col-md-4">
+                                <i class="fas fa-clock fa-2x mb-2"></i>
+                                <p class="mb-0"><strong>Time Limit:</strong> {{ quiz.time_limit_minutes }} minutes</p>
+                            </div>
+                            <div class="col-md-4">
+                                <i class="fas fa-check-circle fa-2x mb-2"></i>
+                                <p class="mb-0"><strong>Passing Score:</strong> {{ quiz.passing_score }}%</p>
+                            </div>
+                            <div class="col-md-4">
+                                <i class="fas fa-redo fa-2x mb-2"></i>
+                                <p class="mb-0"><strong>Attempts:</strong> {{ attempt.attempt_number }}/{{ quiz.max_attempts }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Form -->
+                    <form method="post" action="{% url 'training:submit_quiz' quiz.id %}" id="quizForm">
+                        {% csrf_token %}
+                        
+                        {% for question in questions %}
+                            <div class="question-card card mb-4 border-success">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">
+                                        <span class="badge bg-success me-2">Question {{ forloop.counter }}</span>
+                                        {{ question.question_text }}
+                                        <span class="badge bg-info float-end">{{ question.points }} points</span>
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    {% if question.question_type == 'multiple_choice' %}
+                                        {% for option in question.options.all %}
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="radio" 
+                                                       name="question_{{ question.id }}" 
+                                                       id="option_{{ option.id }}" 
+                                                       value="{{ option.id }}" required>
+                                                <label class="form-check-label" for="option_{{ option.id }}">
+                                                    {{ option.option_text }}
+                                                </label>
+                                            </div>
+                                        {% endfor %}
+                                    {% elif question.question_type == 'true_false' %}
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="radio" 
+                                                   name="question_{{ question.id }}" 
+                                                   id="true_{{ question.id }}" 
+                                                   value="true" required>
+                                            <label class="form-check-label" for="true_{{ question.id }}">
+                                                True
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="radio" 
+                                                   name="question_{{ question.id }}" 
+                                                   id="false_{{ question.id }}" 
+                                                   value="false" required>
+                                            <label class="form-check-label" for="false_{{ question.id }}">
+                                                False
+                                            </label>
+                                        </div>
+                                    {% elif question.question_type == 'short_answer' %}
+                                        <textarea class="form-control" 
+                                                  name="question_{{ question.id }}" 
+                                                  rows="3" 
+                                                  placeholder="Enter your answer here..." 
+                                                  required></textarea>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+
+                        <hr class="my-4">
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'training:module_detail' quiz.module.id %}" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-paper-plane"></i> Submit Quiz
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.question-card {
+    transition: all 0.3s ease;
+}
+
+.question-card:hover {
+    box-shadow: 0 5px 20px rgba(0, 166, 81, 0.2);
+}
+
+.form-check-input:checked {
+    background-color: var(--primary-green);
+    border-color: var(--primary-green);
+}
+</style>
+
+<script>
+// Confirm before submitting
+document.getElementById('quizForm').addEventListener('submit', function(e) {
+    if (!confirm('Are you sure you want to submit your quiz? You cannot change your answers after submission.')) {
+        e.preventDefault();
+    }
+});
+</script>
+
+{% endblock %}

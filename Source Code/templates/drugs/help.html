@@ -1,0 +1,386 @@
+{% extends 'base.html' %}
+
+{% block title %}Help Center - AI MediCare Pharmacy{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Hero Section -->
+    <div class="text-center mb-5 fade-in-up">
+        <h1 class="display-4 text-success mb-3">
+            <i class="fas fa-question-circle"></i> Help Center
+        </h1>
+        <p class="lead text-muted">Find answers to your questions and get the support you need</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="row justify-content-center mb-5 fade-in-up">
+        <div class="col-md-8">
+            <div class="input-group input-group-lg">
+                <span class="input-group-text bg-white border-end-0">
+                    <i class="fas fa-search text-success"></i>
+                </span>
+                <input type="text" class="form-control border-start-0" placeholder="Search for help topics..." id="helpSearch">
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Help Categories -->
+    <div class="row mb-5">
+        <div class="col-md-4 mb-4 fade-in-left">
+            <div class="card h-100 border-success shadow-sm hover-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-shopping-cart fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Orders & Delivery</h5>
+                    <p class="card-text text-muted">Track orders, delivery info, and returns</p>
+                    <a href="#orders" class="btn btn-outline-success">Learn More</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4 fade-in-up">
+            <div class="card h-100 border-info shadow-sm hover-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-pills fa-3x text-info mb-3"></i>
+                    <h5 class="card-title">Medicines & Prescriptions</h5>
+                    <p class="card-text text-muted">Upload prescriptions and medicine info</p>
+                    <a href="#medicines" class="btn btn-outline-info">Learn More</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4 fade-in-right">
+            <div class="card h-100 border-warning shadow-sm hover-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-user-circle fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">Account & Settings</h5>
+                    <p class="card-text text-muted">Manage your account and preferences</p>
+                    <a href="#account" class="btn btn-outline-warning">Learn More</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center mb-4 text-success">
+                <i class="fas fa-comments"></i> Frequently Asked Questions
+            </h2>
+        </div>
+    </div>
+
+    <!-- Orders & Delivery FAQs -->
+    <div class="mb-5" id="orders">
+        <h4 class="text-success mb-3"><i class="fas fa-shopping-cart"></i> Orders & Delivery</h4>
+        <div class="accordion" id="ordersAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#order1">
+                        How do I place an order?
+                    </button>
+                </h2>
+                <div id="order1" class="accordion-collapse collapse show" data-bs-parent="#ordersAccordion">
+                    <div class="accordion-body">
+                        <p>To place an order:</p>
+                        <ol>
+                            <li>Browse medicines or search for specific products</li>
+                            <li>Add items to your cart</li>
+                            <li>Upload your prescription (if required)</li>
+                            <li>Proceed to checkout and complete payment</li>
+                            <li>You'll receive confirmation via email and SMS</li>
+                        </ol>
+                        <p class="text-muted">For assistance, call us at <strong>+91-9515222383</strong></p>
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#order2">
+                        What is the delivery time?
+                    </button>
+                </h2>
+                <div id="order2" class="accordion-collapse collapse" data-bs-parent="#ordersAccordion">
+                    <div class="accordion-body">
+                        <p>We offer fast delivery services:</p>
+                        <ul>
+                            <li><strong>Standard Delivery:</strong> 24-48 hours</li>
+                            <li><strong>Express Delivery:</strong> Same day delivery (in select areas)</li>
+                            <li><strong>Emergency Medicines:</strong> Within 4-6 hours</li>
+                        </ul>
+                        <p class="text-success">Free delivery on orders above ₹500!</p>
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#order3">
+                        How can I track my order?
+                    </button>
+                </h2>
+                <div id="order3" class="accordion-collapse collapse" data-bs-parent="#ordersAccordion">
+                    <div class="accordion-body">
+                        <p>Track your order easily:</p>
+                        <ul>
+                            <li>Check your email for tracking link</li>
+                            <li>Login to your account and view order history</li>
+                            <li>Call our support at <strong>+91-9515222383</strong></li>
+                            <li>WhatsApp us at <strong>+91-9515222383</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Medicines & Prescriptions FAQs -->
+    <div class="mb-5" id="medicines">
+        <h4 class="text-info mb-3"><i class="fas fa-pills"></i> Medicines & Prescriptions</h4>
+        <div class="accordion" id="medicinesAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#med1">
+                        How do I upload a prescription?
+                    </button>
+                </h2>
+                <div id="med1" class="accordion-collapse collapse show" data-bs-parent="#medicinesAccordion">
+                    <div class="accordion-body">
+                        <p>Uploading prescriptions is easy:</p>
+                        <ol>
+                            <li>Click on "Upload Prescription" button on homepage</li>
+                            <li>Take a clear photo of your prescription</li>
+                            <li>Upload the image (JPG, PNG, or PDF)</li>
+                            <li>Our pharmacist will verify and process your order</li>
+                        </ol>
+                        <p class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> Ensure prescription is valid and clearly readable
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#med2">
+                        Are all medicines available?
+                    </button>
+                </h2>
+                <div id="med2" class="accordion-collapse collapse" data-bs-parent="#medicinesAccordion">
+                    <div class="accordion-body">
+                        <p>We stock a wide range of medicines:</p>
+                        <ul>
+                            <li>Prescription medicines (with valid prescription)</li>
+                            <li>Over-the-counter (OTC) medicines</li>
+                            <li>Ayurvedic and herbal products</li>
+                            <li>Health supplements and vitamins</li>
+                        </ul>
+                        <p>If a medicine is out of stock, we'll notify you and suggest alternatives.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#med3">
+                        What is the Drug Analysis feature?
+                    </button>
+                </h2>
+                <div id="med3" class="accordion-collapse collapse" data-bs-parent="#medicinesAccordion">
+                    <div class="accordion-body">
+                        <p>Our AI-powered Drug Analysis system helps you:</p>
+                        <ul>
+                            <li>Find medicines by active ingredients</li>
+                            <li>Discover generic alternatives</li>
+                            <li>Compare therapeutic options</li>
+                            <li>Get detailed drug information</li>
+                        </ul>
+                        <a href="{% url 'drugs:drug_analysis_system' %}" class="btn btn-success mt-2">
+                            <i class="fas fa-microscope"></i> Try Drug Analysis
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account & Settings FAQs -->
+    <div class="mb-5" id="account">
+        <h4 class="text-warning mb-3"><i class="fas fa-user-circle"></i> Account & Settings</h4>
+        <div class="accordion" id="accountAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#acc1">
+                        How do I create an account?
+                    </button>
+                </h2>
+                <div id="acc1" class="accordion-collapse collapse show" data-bs-parent="#accountAccordion">
+                    <div class="accordion-body">
+                        <p>Creating an account is simple:</p>
+                        <ol>
+                            <li>Click on "Sign Up" in the navigation menu</li>
+                            <li>Fill in your details (name, email, phone)</li>
+                            <li>Choose account type (Student or Industry)</li>
+                            <li>Verify your email address</li>
+                            <li>Start ordering!</li>
+                        </ol>
+                        <a href="{% url 'drugs:signup' %}" class="btn btn-success mt-2">
+                            <i class="fas fa-user-plus"></i> Sign Up Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#acc2">
+                        How do I reset my password?
+                    </button>
+                </h2>
+                <div id="acc2" class="accordion-collapse collapse" data-bs-parent="#accountAccordion">
+                    <div class="accordion-body">
+                        <p>To reset your password:</p>
+                        <ol>
+                            <li>Go to the login page</li>
+                            <li>Click "Forgot Password?"</li>
+                            <li>Enter your registered email</li>
+                            <li>Check your email for reset link</li>
+                            <li>Create a new password</li>
+                        </ol>
+                        <p class="text-muted">Need help? Contact us at <strong>avinashchowdary1223ra@gmail.com</strong></p>
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#acc3">
+                        Is my personal information secure?
+                    </button>
+                </h2>
+                <div id="acc3" class="accordion-collapse collapse" data-bs-parent="#accountAccordion">
+                    <div class="accordion-body">
+                        <p>Your privacy and security are our top priorities:</p>
+                        <ul>
+                            <li><i class="fas fa-check text-success"></i> SSL encrypted transactions</li>
+                            <li><i class="fas fa-check text-success"></i> Secure payment gateways</li>
+                            <li><i class="fas fa-check text-success"></i> HIPAA compliant data storage</li>
+                            <li><i class="fas fa-check text-success"></i> No sharing of personal information</li>
+                        </ul>
+                        <p class="alert alert-success">
+                            <i class="fas fa-shield-alt"></i> Your data is protected with industry-standard security
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Support Section -->
+    <div class="card bg-light border-success shadow-lg mb-5">
+        <div class="card-body text-center py-5">
+            <h3 class="text-success mb-3">
+                <i class="fas fa-headset"></i> Still Need Help?
+            </h3>
+            <p class="lead text-muted mb-4">Our support team is here to assist you 24/7</p>
+            <div class="row justify-content-center">
+                <div class="col-md-3 mb-3">
+                    <a href="tel:+919515222383" class="btn btn-success btn-lg w-100">
+                        <i class="fas fa-phone"></i> Call Us
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="https://wa.me/919515222383" target="_blank" class="btn btn-success btn-lg w-100">
+                        <i class="fab fa-whatsapp"></i> WhatsApp
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="mailto:avinashchowdary1223ra@gmail.com" class="btn btn-success btn-lg w-100">
+                        <i class="fas fa-envelope"></i> Email Us
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'drugs:contact' %}" class="btn btn-outline-success btn-lg w-100">
+                        <i class="fas fa-comment-dots"></i> Contact Form
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.hover-card {
+    transition: all 0.3s ease;
+}
+
+.hover-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 10px 30px rgba(0, 166, 81, 0.3) !important;
+}
+
+.accordion-button:not(.collapsed) {
+    background-color: var(--light-green);
+    color: var(--dark-green);
+}
+
+.accordion-button:focus {
+    box-shadow: 0 0 0 0.25rem rgba(0, 166, 81, 0.25);
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.fade-in-left {
+    animation: fadeInLeft 0.6s ease-out;
+}
+
+.fade-in-right {
+    animation: fadeInRight 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+</style>
+
+<script>
+// Search functionality
+document.getElementById('helpSearch').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const accordions = document.querySelectorAll('.accordion-item');
+    
+    accordions.forEach(item => {
+        const text = item.textContent.toLowerCase();
+        if (text.includes(searchTerm)) {
+            item.style.display = 'block';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+});
+</script>
+
+{% endblock %}

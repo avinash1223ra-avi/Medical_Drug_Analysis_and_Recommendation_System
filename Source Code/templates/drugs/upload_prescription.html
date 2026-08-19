@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Upload Prescription - AI MediCare Pharmacy{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card" style="background: var(--gradient-primary); color: white;">
+                <div class="card-body text-center py-5">
+                    <h1 class="display-4 fw-bold mb-3">
+                        <i class="fas fa-file-medical"></i> Upload Prescription
+                    </h1>
+                    <p class="lead mb-0">
+                        Upload your prescription and get AI-powered medicine recommendations
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0"><i class="fas fa-info-circle"></i> How It Works</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="step-icon mb-3">
+                                <i class="fas fa-upload fa-3x text-primary"></i>
+                            </div>
+                            <h5>1. Upload</h5>
+                            <p class="text-muted">Upload your prescription image and fill in patient details</p>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="step-icon mb-3">
+                                <i class="fas fa-robot fa-3x text-success"></i>
+                            </div>
+                            <h5>2. AI Analysis</h5>
+                            <p class="text-muted">Our AI analyzes your prescription and medical conditions</p>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="step-icon mb-3">
+                                <i class="fas fa-pills fa-3x text-warning"></i>
+                            </div>
+                            <h5>3. Recommendations</h5>
+                            <p class="text-muted">Get personalized medicine recommendations</p>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="step-icon mb-3">
+                                <i class="fas fa-shipping-fast fa-3x text-danger"></i>
+                            </div>
+                            <h5>4. Delivery</h5>
+                            <p class="text-muted">Medicines delivered to your doorstep within 24 hours</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-lg">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-file-upload"></i> Prescription Upload Form</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Patient Information -->
+                        <h5 class="text-success mb-3"><i class="fas fa-user"></i> Patient Information</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                {{ form.patient_name|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.patient_email|as_crispy_field }}
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                {{ form.patient_phone|as_crispy_field }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form.patient_age|as_crispy_field }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form.patient_gender|as_crispy_field }}
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Prescription Details -->
+                        <h5 class="text-success mb-3"><i class="fas fa-prescription"></i> Prescription Details</h5>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Upload Prescription Image *</label>
+                            {{ form.prescription_image }}
+                            <small class="form-text text-muted">
+                                Please upload a clear image of your prescription (JPG, PNG, PDF)
+                            </small>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                {{ form.doctor_name|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.hospital_name|as_crispy_field }}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            {{ form.prescription_date|as_crispy_field }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.medical_conditions|as_crispy_field }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.special_instructions|as_crispy_field }}
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Delivery Information -->
+                        <h5 class="text-success mb-3"><i class="fas fa-map-marker-alt"></i> Delivery Information</h5>
+                        <div class="mb-3">
+                            {{ form.delivery_address|as_crispy_field }}
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                {{ form.delivery_pincode|as_crispy_field }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form.delivery_city|as_crispy_field }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form.delivery_state|as_crispy_field }}
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Submit Button -->
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-upload"></i> Upload Prescription & Get Recommendations
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Benefits Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0"><i class="fas fa-star"></i> Why Upload Your Prescription?</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <i class="fas fa-check-circle text-success fa-2x mb-2"></i>
+                            <h6>Verified Medicines</h6>
+                            <p class="text-muted">Get only genuine and verified medicines from trusted manufacturers</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <i class="fas fa-dollar-sign text-success fa-2x mb-2"></i>
+                            <h6>Best Prices</h6>
+                            <p class="text-muted">Compare prices and get the best deals on your medicines</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <i class="fas fa-truck text-success fa-2x mb-2"></i>
+                            <h6>Fast Delivery</h6>
+                            <p class="text-muted">Get your medicines delivered within 24 hours</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <i class="fas fa-user-md text-success fa-2x mb-2"></i>
+                            <h6>Expert Consultation</h6>
+                            <p class="text-muted">Free consultation with our pharmacists</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <i class="fas fa-shield-alt text-success fa-2x mb-2"></i>
+                            <h6>Secure & Private</h6>
+                            <p class="text-muted">Your prescription and data are completely secure</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <i class="fas fa-redo text-success fa-2x mb-2"></i>
+                            <h6>Easy Refills</h6>
+                            <p class="text-muted">Reorder your medicines with just one click</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.step-icon {
+    transition: transform 0.3s ease;
+}
+
+.step-icon:hover {
+    transform: scale(1.1);
+}
+
+.card {
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 8px 25px rgba(0, 166, 81, 0.2);
+}
+</style>
+{% endblock %}

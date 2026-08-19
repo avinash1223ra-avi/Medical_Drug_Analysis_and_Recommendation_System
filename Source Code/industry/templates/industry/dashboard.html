@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}Industry Dashboard - MediCare Pharmacy{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient" style="background: linear-gradient(135deg, var(--light-green), white);">
+                <div class="card-body text-center py-4">
+                    <h2 class="text-success mb-3">
+                        <i class="fas fa-industry"></i> Industry Professional Dashboard
+                    </h2>
+                    <p class="lead text-muted">Welcome, {{ user.get_full_name|default:user.username }}!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Industry Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-flask text-success" style="font-size: 2rem;"></i>
+                    <h5 class="mt-2">Analyses</h5>
+                    <h3 class="text-success">{{ stats.total_analyses|default:"0" }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-check-circle text-success" style="font-size: 2rem;"></i>
+                    <h5 class="mt-2">Passed</h5>
+                    <h3 class="text-success">{{ stats.passed_analyses|default:"0" }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-times-circle text-danger" style="font-size: 2rem;"></i>
+                    <h5 class="mt-2">Failed</h5>
+                    <h3 class="text-danger">{{ stats.failed_analyses|default:"0" }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-chart-line text-info" style="font-size: 2rem;"></i>
+                    <h5 class="mt-2">Success Rate</h5>
+                    <h3 class="text-info">{{ stats.success_rate|default:"0" }}%</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tools"></i> Industry Tools
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-success">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-flask text-success" style="font-size: 3rem;"></i>
+                                    <h6 class="mt-2">Drug Analysis</h6>
+                                    <p class="text-muted">Perform quality analysis on medicines</p>
+                                    <a href="{% url 'drugs:drug_search' %}" class="btn btn-success btn-sm">
+                                        <i class="fas fa-plus"></i> Add Analysis
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-info">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-chart-bar text-info" style="font-size: 3rem;"></i>
+                                    <h6 class="mt-2">Reports</h6>
+                                    <p class="text-muted">Generate compliance reports</p>
+                                    <button class="btn btn-info btn-sm">
+                                        <i class="fas fa-file-alt"></i> Generate Report
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <!-- Recent Activities -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock"></i> Recent Activities
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_activities %}
+                        {% for activity in recent_activities %}
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-circle text-success"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-1">{{ activity.title }}</h6>
+                                    <small class="text-muted">{{ activity.date|date:"M d, Y H:i" }}</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No recent activity</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Compliance Status -->
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-shield-alt"></i> Compliance Status
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <i class="fas fa-check-circle text-success" style="font-size: 3rem;"></i>
+                        <h6 class="mt-2">All Systems Compliant</h6>
+                        <small class="text-muted">Last checked: {{ compliance.last_check|date:"M d, Y" }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

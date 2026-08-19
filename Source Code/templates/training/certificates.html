@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}My Certificates - Training{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Hero Section -->
+    <div class="text-center mb-5 fade-in-up">
+        <h1 class="display-4 text-warning mb-3">
+            <i class="fas fa-certificate"></i> My Certificates
+        </h1>
+        <p class="lead text-muted">Your achievements and completed training modules</p>
+    </div>
+
+    {% if completed_modules %}
+        <div class="row g-4">
+            {% for progress in completed_modules %}
+                <div class="col-md-6">
+                    <div class="card certificate-card shadow-lg border-0">
+                        <div class="certificate-header" style="background: linear-gradient(135deg, var(--warning-yellow), var(--accent-orange)); color: white; padding: 30px; text-align: center;">
+                            <i class="fas fa-award fa-4x mb-3"></i>
+                            <h3>Certificate of Completion</h3>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="certificate-content text-center">
+                                <p class="text-muted mb-2">This certifies that</p>
+                                <h4 class="text-success mb-3">{{ user.get_full_name|default:user.username }}</h4>
+                                <p class="text-muted mb-2">has successfully completed</p>
+                                <h5 class="mb-3">{{ progress.module.title }}</h5>
+                                
+                                <div class="certificate-details mt-4">
+                                    <div class="row text-center">
+                                        <div class="col-6">
+                                            <small class="text-muted">Completed On</small>
+                                            <p class="fw-bold">{{ progress.completed_at|date:"M d, Y" }}</p>
+                                        </div>
+                                        <div class="col-6">
+                                            <small class="text-muted">Module Type</small>
+                                            <p class="fw-bold">{{ progress.module.get_module_type_display }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="row text-center mt-2">
+                                        <div class="col-6">
+                                            <small class="text-muted">Difficulty Level</small>
+                                            <p class="fw-bold">Level {{ progress.module.difficulty_level }}</p>
+                                        </div>
+                                        <div class="col-6">
+                                            <small class="text-muted">Duration</small>
+                                            <p class="fw-bold">{{ progress.module.estimated_duration }} min</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="certificate-badge mt-4">
+                                    <span class="badge bg-success p-3">
+                                        <i class="fas fa-check-circle"></i> Verified Certificate
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-light">
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-warning" onclick="window.print()">
+                                    <i class="fas fa-print"></i> Print Certificate
+                                </button>
+                                <a href="{% url 'training:module_detail' progress.module.id %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-eye"></i> View Module
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-certificate fa-5x text-muted mb-4"></i>
+            <h3 class="text-muted mb-3">No Certificates Yet</h3>
+            <p class="text-muted mb-4">Complete training modules to earn certificates</p>
+            <a href="{% url 'training:modules' %}" class="btn btn-success btn-lg">
+                <i class="fas fa-book-open"></i> Browse Training Modules
+            </a>
+        </div>
+    {% endif %}
+
+    <!-- Back Button -->
+    <div class="text-center mt-5">
+        <a href="{% url 'training:progress' %}" class="btn btn-outline-secondary btn-lg">
+            <i class="fas fa-arrow-left"></i> Back to Progress
+        </a>
+    </div>
+</div>
+
+<style>
+.certificate-card {
+    transition: all 0.3s ease;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.certificate-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 40px rgba(255, 193, 7, 0.3) !important;
+}
+
+.certificate-header {
+    border-bottom: 5px solid var(--warning-yellow);
+}
+
+.certificate-content {
+    background: linear-gradient(135deg, #fff, #fffbf0);
+    padding: 20px;
+    border-radius: 10px;
+    border: 2px dashed var(--warning-yellow);
+}
+
+.certificate-details {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid #e9ecef;
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media print {
+    .btn, .card-footer, nav, footer {
+        display: none !important;
+    }
+    
+    .certificate-card {
+        box-shadow: none !important;
+        page-break-after: always;
+    }
+}
+</style>
+
+{% endblock %}

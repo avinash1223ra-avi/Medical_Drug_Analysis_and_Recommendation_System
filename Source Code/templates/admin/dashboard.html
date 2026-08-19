@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Admin Header -->
+    <div class="row bg-danger text-white py-3 mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">
+                        <i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard
+                    </h2>
+                    <small>Welcome back, {{ admin.get_full_name|default:admin.username }}</small>
+                </div>
+                <div class="d-flex align-items-center">
+                    <a href="/admin/" target="_blank" class="btn btn-outline-light btn-sm me-2" title="Django Admin Interface">
+                        <i class="fas fa-cogs me-1"></i>Django Admin
+                    </a>
+                    <span class="me-3">
+                        <i class="fas fa-user-shield me-1"></i>
+                        {% if admin.is_super_admin %}Super Admin{% else %}Admin{% endif %}
+                    </span>
+                    <a href="{% url 'admin_panel:logout' %}" class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-sign-out-alt me-1"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-success h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-pills fa-3x text-success mb-3"></i>
+                    <h3 class="text-success">{{ stats.total_drugs }}</h3>
+                    <h6 class="text-muted">Total Drugs</h6>
+                    <small class="text-success">+{{ stats.monthly_drugs }} this month</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-info h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-tags fa-3x text-info mb-3"></i>
+                    <h3 class="text-info">{{ stats.total_categories }}</h3>
+                    <h6 class="text-muted">Categories</h6>
+                    <small class="text-info">Drug categories</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-warning h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-microscope fa-3x text-warning mb-3"></i>
+                    <h3 class="text-warning">{{ stats.total_analyses }}</h3>
+                    <h6 class="text-muted">Analyses</h6>
+                    <small class="text-warning">+{{ stats.monthly_analyses }} this month</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-primary h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-line fa-3x text-primary mb-3"></i>
+                    <h3 class="text-primary">{{ stats.total_drugs|add:stats.total_analyses }}</h3>
+                    <h6 class="text-muted">Total Records</h6>
+                    <small class="text-primary">All data</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt text-warning me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'admin_panel:drugs' %}" class="btn btn-success w-100">
+                                <i class="fas fa-pills me-2"></i>Manage Drugs
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'admin_panel:categories' %}" class="btn btn-info w-100">
+                                <i class="fas fa-tags me-2"></i>Manage Categories
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'admin_panel:analyses' %}" class="btn btn-warning w-100">
+                                <i class="fas fa-microscope me-2"></i>Manage Analyses
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'admin_panel:profile' %}" class="btn btn-primary w-100">
+                                <i class="fas fa-user-cog me-2"></i>Admin Profile
+                            </a>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-12 mb-2">
+                            <a href="/admin/" target="_blank" class="btn btn-dark w-100 btn-lg">
+                                <i class="fas fa-cogs me-2"></i>Django Admin Interface
+                                <small class="d-block mt-1">http://127.0.0.1:8000/admin/</small>
+                            </a>
+                        </div>
+                    </div>
+                    {% if admin.is_super_admin %}
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <a href="{% url 'admin_panel:admin_users' %}" class="btn btn-danger w-100">
+                                <i class="fas fa-users-cog me-2"></i>Manage Admin Users
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <a href="{% url 'admin_panel:settings' %}" class="btn btn-secondary w-100">
+                                <i class="fas fa-cog me-2"></i>System Settings
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>Recent Drugs
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_drugs %}
+                        <div class="list-group list-group-flush">
+                            {% for drug in recent_drugs %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ drug.name }}</h6>
+                                        <small class="text-muted">{{ drug.generic_name|default:"Generic Medicine" }}</small>
+                                    </div>
+                                    <small class="text-muted">{{ drug.created_at|date:"M d, Y" }}</small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="text-center mt-3">
+                            <a href="{% url 'admin_panel:drugs' %}" class="btn btn-outline-success btn-sm">
+                                View All Drugs
+                            </a>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center">No drugs found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-microscope me-2"></i>Recent Analyses
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_analyses %}
+                        <div class="list-group list-group-flush">
+                            {% for analysis in recent_analyses %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ analysis.drug.name }}</h6>
+                                        <small class="text-muted">{{ analysis.analysis_type }}</small>
+                                    </div>
+                                    <span class="badge bg-{% if analysis.is_passed %}success{% else %}danger{% endif %}">
+                                        {% if analysis.is_passed %}Passed{% else %}Failed{% endif %}
+                                    </span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="text-center mt-3">
+                            <a href="{% url 'admin_panel:analyses' %}" class="btn btn-outline-warning btn-sm">
+                                View All Analyses
+                            </a>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center">No analyses found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Statistics -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>Category Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if category_stats %}
+                        <div class="row">
+                            {% for category in category_stats %}
+                                <div class="col-md-4 col-sm-6 mb-3">
+                                    <div class="d-flex justify-content-between align-items-center p-2 border rounded">
+                                        <div>
+                                            <h6 class="mb-1">{{ category.name }}</h6>
+                                            <small class="text-muted">{{ category.drug_count }} drugs</small>
+                                        </div>
+                                        <div class="text-end">
+                                            <div class="progress" style="width: 60px; height: 8px;">
+                                                <div class="progress-bar bg-info" role="progressbar" 
+                                                     style="width: {% widthratio category.drug_count stats.total_drugs 100 %}%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center">No category data available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.list-group-item {
+    border: none;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
+
+.progress {
+    border-radius: 4px;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+</style>
+{% endblock %}

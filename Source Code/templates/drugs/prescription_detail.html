@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Prescription #{{ prescription.id }} Details - AI MediCare Pharmacy{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card" style="background: var(--gradient-primary); color: white;">
+                <div class="card-body text-center py-5">
+                    <h1 class="display-4 fw-bold mb-3">
+                        <i class="fas fa-file-medical"></i> Prescription Details
+                    </h1>
+                    <p class="lead mb-0">
+                        Prescription #{{ prescription.id }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prescription Information -->
+    <div class="row mb-4">
+        <!-- Left Column: Details -->
+        <div class="col-md-8">
+            <!-- Patient Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-user"></i> Patient Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Name:</strong> {{ prescription.patient_name }}</p>
+                            <p><strong>Email:</strong> {{ prescription.patient_email }}</p>
+                            <p><strong>Phone:</strong> {{ prescription.patient_phone }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Age:</strong> {{ prescription.patient_age }} years</p>
+                            <p><strong>Gender:</strong> {{ prescription.get_patient_gender_display }}</p>
+                            <p><strong>Status:</strong> 
+                                <span class="badge bg-{{ prescription.get_status_badge_class }}">
+                                    {{ prescription.get_status_display }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prescription Details -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-prescription"></i> Prescription Details</h5>
+                </div>
+                <div class="card-body">
+                    {% if prescription.doctor_name %}
+                        <p><strong>Doctor:</strong> {{ prescription.doctor_name }}</p>
+                    {% endif %}
+                    {% if prescription.hospital_name %}
+                        <p><strong>Hospital/Clinic:</strong> {{ prescription.hospital_name }}</p>
+                    {% endif %}
+                    {% if prescription.prescription_date %}
+                        <p><strong>Prescription Date:</strong> {{ prescription.prescription_date|date:"M d, Y" }}</p>
+                    {% endif %}
+                    <p><strong>Uploaded:</strong> {{ prescription.uploaded_at|date:"M d, Y H:i" }}</p>
+                    
+                    {% if prescription.medical_conditions %}
+                        <hr>
+                        <p><strong>Medical Conditions:</strong></p>
+                        <p class="text-muted">{{ prescription.medical_conditions }}</p>
+                    {% endif %}
+                    
+                    {% if prescription.special_instructions %}
+                        <hr>
+                        <p><strong>Special Instructions:</strong></p>
+                        <p class="text-muted">{{ prescription.special_instructions }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Delivery Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-map-marker-alt"></i> Delivery Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Address:</strong></p>
+                    <p class="text-muted">{{ prescription.delivery_address }}</p>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <p><strong>Pincode:</strong> {{ prescription.delivery_pincode }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>City:</strong> {{ prescription.delivery_city }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>State:</strong> {{ prescription.delivery_state }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommended Medicines -->
+            {% if recommended_drugs %}
+                <div class="card mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="fas fa-pills"></i> Recommended Medicines ({{ recommended_drugs.count }})</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for drug in recommended_drugs %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-success">
+                                        <div class="card-body">
+                                            <h6 class="text-success">{{ drug.name }}</h6>
+                                            <p class="text-muted small mb-1">{{ drug.generic_name }}</p>
+                                            <p class="text-muted small mb-1">
+                                                <i class="fas fa-tag"></i> {{ drug.category.name }}
+                                            </p>
+                                            <p class="text-muted small mb-2">
+                                                <strong>Strength:</strong> {{ drug.strength }}
+                                            </p>
+                                            <a href="{% url 'drugs:drug_detail' drug.id %}" class="btn btn-sm btn-outline-success">
+                                                <i class="fas fa-eye"></i> View Details
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column: Image and Actions -->
+        <div class="col-md-4">
+            <!-- Prescription Image -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="fas fa-image"></i> Prescription Image</h6>
+                </div>
+                <div class="card-body text-center">
+                    {% if prescription.prescription_image %}
+                        <img src="{{ prescription.prescription_image.url }}" alt="Prescription" class="img-fluid rounded mb-3">
+                        <a href="{{ prescription.prescription_image.url }}" target="_blank" class="btn btn-success w-100">
+                            <i class="fas fa-expand"></i> View Full Size
+                        </a>
+                    {% else %}
+                        <i class="fas fa-file-image fa-5x text-muted mb-3"></i>
+                        <p class="text-muted">No image uploaded</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'drugs:prescription_recommendations' prescription.id %}" class="btn btn-success">
+                            <i class="fas fa-star"></i> View Recommendations
+                        </a>
+                        <a href="{% url 'drugs:my_prescriptions' %}" class="btn btn-info">
+                            <i class="fas fa-list"></i> All Prescriptions
+                        </a>
+                        <a href="{% url 'drugs:upload_prescription' %}" class="btn btn-warning">
+                            <i class="fas fa-plus"></i> Upload New
+                        </a>
+                        <a href="{% url 'drugs:contact' %}" class="btn btn-primary">
+                            <i class="fas fa-phone"></i> Contact Support
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

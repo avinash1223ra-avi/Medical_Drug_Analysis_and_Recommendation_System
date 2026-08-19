@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ module.title }} - Training Module{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'drugs:drug_list' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'training:modules' %}">Training Modules</a></li>
+            <li class="breadcrumb-item active">{{ module.title }}</li>
+        </ol>
+    </nav>
+
+    <!-- Module Header -->
+    <div class="card shadow-lg mb-4 border-0">
+        <div class="card-header" style="background: linear-gradient(135deg, var(--primary-green), var(--secondary-green)); color: white; padding: 30px;">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-3">
+                        <i class="fas fa-book-open"></i> {{ module.title }}
+                    </h1>
+                    <p class="lead mb-3">{{ module.description }}</p>
+                    <div class="module-badges">
+                        <span class="badge bg-light text-dark me-2">
+                            <i class="fas fa-tag"></i> {{ module.get_module_type_display }}
+                        </span>
+                        <span class="badge bg-warning text-dark me-2">
+                            <i class="fas fa-signal"></i> Level {{ module.difficulty_level }}
+                        </span>
+                        <span class="badge bg-info me-2">
+                            <i class="fas fa-clock"></i> {{ module.estimated_duration }} minutes
+                        </span>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center">
+                    <i class="fas fa-graduation-cap fa-5x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Section -->
+    {% if progress %}
+        <div class="card shadow-sm mb-4 border-success">
+            <div class="card-body">
+                <h5 class="text-success mb-3">
+                    <i class="fas fa-chart-line"></i> Your Progress
+                </h5>
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="progress" style="height: 25px; border-radius: 15px;">
+                            <div class="progress-bar bg-success progress-bar-striped {% if not progress.is_completed %}progress-bar-animated{% endif %}" 
+                                 role="progressbar" 
+                                 style="width: {{ progress.progress_percentage }}%"
+                                 aria-valuenow="{{ progress.progress_percentage }}" 
+                                 aria-valuemin="0" 
+                                 aria-valuemax="100">
+                                {{ progress.progress_percentage|floatformat:0 }}%
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar-alt"></i> Started: {{ progress.started_at|date:"M d, Y" }}
+                            </small>
+                            {% if progress.completed_at %}
+                                <small class="text-success ms-3">
+                                    <i class="fas fa-check-circle"></i> Completed: {{ progress.completed_at|date:"M d, Y" }}
+                                </small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        {% if progress.is_completed %}
+                            <span class="badge bg-success p-3">
+                                <i class="fas fa-trophy"></i> Module Completed!
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning p-3">
+                                <i class="fas fa-spinner"></i> In Progress
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Module Information -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0"><i class="fas fa-info-circle"></i> Module Information</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <strong><i class="fas fa-bullseye text-success"></i> Learning Objectives:</strong>
+                                <p class="text-muted mb-0">{{ module.learning_objectives }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <strong><i class="fas fa-clipboard-check text-warning"></i> Prerequisites:</strong>
+                                <p class="text-muted mb-0">{{ module.prerequisites|default:"None" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lessons -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-book"></i> Lessons ({{ lessons.count }})</h4>
+                </div>
+                <div class="card-body">
+                    {% if lessons %}
+                        <div class="list-group list-group-flush">
+                            {% for lesson in lessons %}
+                                <div class="list-group-item lesson-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h5 class="mb-1">
+                                                <span class="badge bg-success me-2">{{ lesson.order }}</span>
+                                                {{ lesson.title }}
+                                            </h5>
+                                            <p class="mb-1 text-muted">{{ lesson.content|truncatewords:20 }}</p>
+                                            <small class="text-muted">
+                                                <i class="fas fa-clock"></i> {{ lesson.duration_minutes }} minutes
+                                            </small>
+                                        </div>
+                                        <div>
+                                            <a href="{% url 'training:lesson_detail' lesson.id %}" class="btn btn-outline-success">
+                                                <i class="fas fa-play-circle"></i> Start
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-4">No lessons available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quizzes -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0"><i class="fas fa-question-circle"></i> Quizzes ({{ quizzes.count }})</h4>
+                </div>
+                <div class="card-body">
+                    {% if quizzes %}
+                        <div class="list-group list-group-flush">
+                            {% for quiz in quizzes %}
+                                <div class="list-group-item quiz-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h5 class="mb-1">{{ quiz.title }}</h5>
+                                            <p class="mb-1 text-muted">{{ quiz.description }}</p>
+                                            <div class="quiz-info">
+                                                <small class="text-muted me-3">
+                                                    <i class="fas fa-clock"></i> {{ quiz.time_limit_minutes }} minutes
+                                                </small>
+                                                <small class="text-muted me-3">
+                                                    <i class="fas fa-check-circle"></i> Passing: {{ quiz.passing_score }}%
+                                                </small>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-redo"></i> Max Attempts: {{ quiz.max_attempts }}
+                                                </small>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <a href="{% url 'training:take_quiz' quiz.id %}" class="btn btn-warning">
+                                                <i class="fas fa-pencil-alt"></i> Take Quiz
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-4">No quizzes available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card shadow-sm mb-4 border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if not progress %}
+                            <a href="{% url 'training:start_module' module.id %}" class="btn btn-success btn-lg">
+                                <i class="fas fa-play-circle"></i> Start Module
+                            </a>
+                        {% elif not progress.is_completed %}
+                            {% if lessons %}
+                                <a href="{% url 'training:lesson_detail' lessons.first.id %}" class="btn btn-success btn-lg">
+                                    <i class="fas fa-forward"></i> Continue Learning
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'training:certificates' %}" class="btn btn-warning btn-lg">
+                                <i class="fas fa-certificate"></i> View Certificate
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'training:modules' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Modules
+                        </a>
+                        <a href="{% url 'training:progress' %}" class="btn btn-outline-info">
+                            <i class="fas fa-chart-bar"></i> My Progress
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Module Stats -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Module Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="stat-item mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span><i class="fas fa-book text-success"></i> Total Lessons</span>
+                            <strong>{{ lessons.count }}</strong>
+                        </div>
+                    </div>
+                    <div class="stat-item mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span><i class="fas fa-question-circle text-warning"></i> Total Quizzes</span>
+                            <strong>{{ quizzes.count }}</strong>
+                        </div>
+                    </div>
+                    <div class="stat-item mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span><i class="fas fa-clock text-info"></i> Duration</span>
+                            <strong>{{ module.estimated_duration }} min</strong>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="d-flex justify-content-between">
+                            <span><i class="fas fa-signal text-danger"></i> Difficulty</span>
+                            <strong>Level {{ module.difficulty_level }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.lesson-item, .quiz-item {
+    transition: all 0.3s ease;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    padding: 20px;
+}
+
+.lesson-item:hover, .quiz-item:hover {
+    background: linear-gradient(135deg, var(--light-green), white);
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0, 166, 81, 0.2);
+}
+
+.info-item {
+    padding: 15px;
+    background: linear-gradient(135deg, #f8f9fa, white);
+    border-radius: 10px;
+    border-left: 4px solid var(--primary-green);
+}
+
+.stat-item {
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+
+{% block title %}Consult Doctor - 24/7 Medical Consultation{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'drugs:drug_list' %}">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Consult Doctor</li>
+        </ol>
+    </nav>
+
+    <!-- Header Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card" style="background: linear-gradient(135deg, var(--light-green), white); border: 2px solid var(--danger-red);">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-user-md" style="font-size: 5rem; color: var(--danger-red); margin-bottom: 20px;"></i>
+                    <h1 class="display-4 fw-bold text-danger mb-3">24/7 Doctor Consultation</h1>
+                    <p class="lead text-muted mb-4">
+                        Get professional medical advice from certified doctors anytime, anywhere
+                    </p>
+                    <div class="row justify-content-center">
+                        <div class="col-md-8">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Available 24/7:</strong> Our certified doctors are ready to help you with any medical concerns.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consultation Form -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-lg">
+                <div class="card-header" style="background: var(--gradient-danger); color: white;">
+                    <h4 class="mb-0">
+                        <i class="fas fa-stethoscope"></i> Book Your Consultation
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form id="consultationForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-user text-danger"></i> Patient Name *
+                                    </label>
+                                    <input type="text" name="name" id="patientName" class="form-control" placeholder="Enter patient name" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-phone text-danger"></i> Contact Number *
+                                    </label>
+                                    <input type="tel" name="phone" id="patientPhone" class="form-control" placeholder="Enter contact number" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-envelope text-danger"></i> Email Address *
+                                    </label>
+                                    <input type="email" name="email" id="patientEmail" class="form-control" placeholder="Enter email address" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-calendar text-danger"></i> Urgency Level *
+                                    </label>
+                                    <select name="urgency" id="urgencyLevel" class="form-control" required>
+                                        <option value="">Select urgency</option>
+                                        <option value="immediate">🚨 Immediate (Emergency)</option>
+                                        <option value="1hour">Within 1 hour</option>
+                                        <option value="4hours">Within 4 hours</option>
+                                        <option value="nextday">Next day</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-heartbeat text-danger"></i> Symptoms/Medical Concern *
+                            </label>
+                            <textarea name="symptoms" id="symptoms" class="form-control" rows="4" placeholder="Describe your symptoms or health concern in detail" required></textarea>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-history text-danger"></i> Medical History (Optional)
+                            </label>
+                            <textarea name="medical_history" id="medicalHistory" class="form-control" rows="3" placeholder="Any relevant medical history, allergies, or current medications"></textarea>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="form-label">
+                                <i class="fas fa-comment-medical text-danger"></i> Contact Method *
+                            </label>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="contact_method" id="emailContact" value="email" checked>
+                                        <label class="form-check-label" for="emailContact">
+                                            <i class="fas fa-envelope"></i> Email
+                                        </label>
+                                        <small class="d-block text-muted">Send details via email</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="contact_method" id="whatsappContact" value="whatsapp">
+                                        <label class="form-check-label" for="whatsappContact">
+                                            <i class="fab fa-whatsapp"></i> WhatsApp
+                                        </label>
+                                        <small class="d-block text-muted">Quick WhatsApp message</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="contact_method" id="urgentContact" value="urgent">
+                                        <label class="form-check-label text-danger" for="urgentContact">
+                                            <i class="fas fa-exclamation-triangle"></i> Urgent
+                                        </label>
+                                        <small class="d-block text-danger">Emergency consultation</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="button" class="btn btn-secondary me-md-2" onclick="history.back()">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </button>
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-calendar-check"></i> Book Consultation
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="section-title text-center mb-4">
+                <i class="fas fa-star text-warning me-2"></i>Why Choose Our Consultation Service?
+            </h3>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card h-100 text-center border-danger">
+                        <div class="card-body">
+                            <i class="fas fa-clock" style="font-size: 3rem; color: var(--danger-red); margin-bottom: 15px;"></i>
+                            <h5 class="card-title">24/7 Availability</h5>
+                            <p class="card-text">Get medical advice anytime, day or night, from certified doctors.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 text-center border-danger">
+                        <div class="card-body">
+                            <i class="fas fa-shield-alt" style="font-size: 3rem; color: var(--danger-red); margin-bottom: 15px;"></i>
+                            <h5 class="card-title">Certified Doctors</h5>
+                            <p class="card-text">All our doctors are licensed and experienced medical professionals.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 text-center border-danger">
+                        <div class="card-body">
+                            <i class="fas fa-home" style="font-size: 3rem; color: var(--danger-red); margin-bottom: 15px;"></i>
+                            <h5 class="card-title">Convenient</h5>
+                            <p class="card-text">Consult from the comfort of your home via video or phone call.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('consultationForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Get form data
+    const formData = new FormData(this);
+    const contactMethod = formData.get('contact_method');
+    const name = formData.get('name');
+    const email = formData.get('email');
+    const phone = formData.get('phone');
+    const urgency = formData.get('urgency');
+    const symptoms = formData.get('symptoms');
+    const medicalHistory = formData.get('medical_history');
+    
+    // Prepare message content
+    const messageBody = `
+Doctor Consultation Request - AI MediCare Pharmacy
+==================================================
+
+Patient Information:
+- Name: ${name}
+- Email: ${email}
+- Phone: ${phone}
+- Urgency: ${urgency}
+
+Symptoms/Medical Concern:
+${symptoms}
+
+Medical History:
+${medicalHistory || 'None provided'}
+
+==================================================
+Please contact the patient for consultation.
+`;
+    
+    // Route based on contact method
+    if (contactMethod === 'email') {
+        // Redirect to email client
+        const subject = encodeURIComponent(`Doctor Consultation Request - ${name}`);
+        const body = encodeURIComponent(messageBody);
+        const mailtoLink = `mailto:avinashchowdary1223ra@gmail.com?subject=${subject}&body=${body}`;
+        
+        alert(`✓ Redirecting to your email client...\n\nYou will be able to send your consultation request directly to our medical team at:\navinashchowdary1223ra@gmail.com`);
+        window.location.href = mailtoLink;
+        
+    } else if (contactMethod === 'whatsapp') {
+        // Redirect to WhatsApp
+        const whatsappMessage = encodeURIComponent(
+`🏥 *Doctor Consultation Request*
+
+*Patient Information:*
+Name: ${name}
+Email: ${email}
+Phone: ${phone}
+Urgency: ${urgency}
+
+*Symptoms/Medical Concern:*
+${symptoms}
+
+*Medical History:*
+${medicalHistory || 'None provided'}
+
+_Please arrange consultation at the earliest._`
+        );
+        
+        const whatsappLink = `https://wa.me/919515222383?text=${whatsappMessage}`;
+        
+        alert(`📱 Redirecting to WhatsApp...\n\nYou will be able to send your consultation request directly to:\n+91-9515222383\n\nOur doctor will contact you soon.`);
+        window.open(whatsappLink, '_blank');
+        
+    } else if (contactMethod === 'urgent') {
+        // Redirect to WhatsApp with URGENT alert
+        const urgentWhatsappMessage = encodeURIComponent(
+`🚨 *URGENT - DOCTOR CONSULTATION NEEDED* 🚨
+
+⚠️ *IMMEDIATE MEDICAL ATTENTION REQUIRED* ⚠️
+
+*Patient Information:*
+Name: ${name}
+Email: ${email}
+Phone: ${phone}
+Urgency: ${urgency}
+
+*Symptoms/Medical Concern:*
+${symptoms}
+
+*Medical History:*
+${medicalHistory || 'None provided'}
+
+🚨 *This is an urgent medical consultation request. Please respond immediately.*
+
+_If this is life-threatening, please call emergency services (108/112) immediately!_`
+        );
+        
+        const urgentWhatsappLink = `https://wa.me/919515222383?text=${urgentWhatsappMessage}`;
+        
+        const confirmUrgent = confirm(
+`🚨 URGENT CONSULTATION REQUEST 🚨
+
+You are about to send an URGENT doctor consultation request.
+
+This will notify our medical team immediately for emergency consultation.
+
+⚠️ IMPORTANT: If this is a life-threatening emergency (chest pain, difficulty breathing, severe bleeding, unconsciousness, etc.), please call emergency services immediately:
+• Ambulance: 108 or 112
+• Do not wait for callback
+
+Do you want to proceed with sending this URGENT request via WhatsApp?`
+        );
+        
+        if (confirmUrgent) {
+            window.open(urgentWhatsappLink, '_blank');
+        } else {
+            return;
+        }
+    }
+    
+    // Reset form after a short delay
+    setTimeout(() => {
+        this.reset();
+    }, 1000);
+});
+</script>
+{% endblock %}

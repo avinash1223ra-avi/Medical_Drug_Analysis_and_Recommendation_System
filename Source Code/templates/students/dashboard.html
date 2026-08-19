@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard - Drug Analyzer{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-user-graduate"></i> Student Dashboard</h1>
+            <a href="{% url 'students:edit_profile' %}" class="btn btn-outline-primary">
+                <i class="fas fa-edit"></i> Edit Profile
+            </a>
+        </div>
+
+        <!-- Profile Information -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-user"></i> Profile Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Student ID:</strong> {{ profile.student_id }}</p>
+                                <p><strong>Course:</strong> {{ profile.course }}</p>
+                                <p><strong>Semester:</strong> {{ profile.semester }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Phone:</strong> {{ profile.phone|default:"Not provided" }}</p>
+                                <p><strong>Address:</strong> {{ profile.address|default:"Not provided" }}</p>
+                                <p><strong>Member since:</strong> {{ profile.created_at|date:"M d, Y" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-pie"></i> Statistics</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <div class="row">
+                            <div class="col-6">
+                                <h3 class="text-primary">{{ completed_categories }}</h3>
+                                <small class="text-muted">Completed Categories</small>
+                            </div>
+                            <div class="col-6">
+                                <h3 class="text-success">{{ avg_score }}%</h3>
+                                <small class="text-muted">Average Score</small>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-12">
+                                <h4 class="text-info">{{ total_categories }}</h4>
+                                <small class="text-muted">Total Categories Available</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Overview -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-tasks"></i> Learning Progress</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if progress %}
+                            <div class="row">
+                                {% for prog in progress %}
+                                    <div class="col-md-6 col-lg-4 mb-3">
+                                        <div class="card border-0 bg-light">
+                                            <div class="card-body">
+                                                <h6>{{ prog.drug_category.name }}</h6>
+                                                <div class="progress mb-2" style="height: 8px;">
+                                                    <div class="progress-bar" role="progressbar" 
+                                                         style="width: {{ prog.progress_percentage }}%"
+                                                         aria-valuenow="{{ prog.progress_percentage }}" 
+                                                         aria-valuemin="0" aria-valuemax="100">
+                                                    </div>
+                                                </div>
+                                                <small class="text-muted">
+                                                    {{ prog.completed_lessons }}/{{ prog.total_lessons }} lessons
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center text-muted">
+                                <i class="fas fa-info-circle fa-2x mb-2"></i>
+                                <p>No progress yet. Start exploring training modules!</p>
+                                <a href="{% url 'training:modules' %}" class="btn btn-primary">
+                                    <i class="fas fa-graduation-cap"></i> Browse Training Modules
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-history"></i> Recent Quiz Attempts</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_quizzes %}
+                            {% for quiz in recent_quizzes %}
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <strong>{{ quiz.drug_category.name }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ quiz.attempted_at|date:"M d, Y" }}</small>
+                                    </div>
+                                    <span class="badge {% if quiz.score >= 70 %}bg-success{% else %}bg-warning{% endif %}">
+                                        {{ quiz.score|floatformat:0 }}%
+                                    </span>
+                                </div>
+                                {% if not forloop.last %}<hr>{% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted text-center">No quiz attempts yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-sticky-note"></i> Recent Notes</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_notes %}
+                            {% for note in recent_notes %}
+                                <div class="mb-2">
+                                    <strong>{{ note.title }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ note.drug.name }} - {{ note.updated_at|date:"M d, Y" }}</small>
+                                </div>
+                                {% if not forloop.last %}<hr>{% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted text-center">No notes yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

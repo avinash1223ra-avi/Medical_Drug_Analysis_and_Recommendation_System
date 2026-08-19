@@ -1,0 +1,413 @@
+{% extends 'base.html' %}
+
+{% block title %}My Learning Progress - Training{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Hero Section -->
+    <div class="text-center mb-5 fade-in-up">
+        <h1 class="display-4 text-success mb-3">
+            <i class="fas fa-chart-line"></i> My Learning Progress
+        </h1>
+        <p class="lead text-muted">Track your pharmaceutical education journey</p>
+    </div>
+
+    <!-- Overall Statistics with Animated Counters -->
+    <div class="row mb-5 g-4">
+        <div class="col-md-3 fade-in-left">
+            <div class="card stat-card border-success shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-book-open fa-3x text-success mb-3 pulse-icon"></i>
+                    <h2 class="mb-0 counter" data-target="{{ total_modules }}">0</h2>
+                    <p class="text-muted mb-0">Total Modules</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 fade-in-up" style="animation-delay: 0.1s;">
+            <div class="card stat-card border-primary shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-3x text-primary mb-3 pulse-icon"></i>
+                    <h2 class="mb-0 counter" data-target="{{ completed_modules }}">0</h2>
+                    <p class="text-muted mb-0">Completed</p>
+                    <small class="text-success">
+                        {% widthratio completed_modules total_modules 100 %}% Complete
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 fade-in-up" style="animation-delay: 0.2s;">
+            <div class="card stat-card border-warning shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-spinner fa-3x text-warning mb-3 spin-icon"></i>
+                    <h2 class="mb-0 counter" data-target="{{ in_progress_modules }}">0</h2>
+                    <p class="text-muted mb-0">In Progress</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 fade-in-right">
+            <div class="card stat-card border-info shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-percentage fa-3x text-info mb-3 pulse-icon"></i>
+                    <h2 class="mb-0">
+                        <span class="counter" data-target="{{ avg_score|floatformat:0 }}">0</span>%
+                    </h2>
+                    <p class="text-muted mb-0">Avg Quiz Score</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Module Progress -->
+    <div class="card shadow-lg mb-5 border-0">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0"><i class="fas fa-tasks"></i> Module Progress</h4>
+        </div>
+        <div class="card-body">
+            {% if progress_records %}
+                <div class="row g-4">
+                    {% for progress in progress_records %}
+                        <div class="col-md-6">
+                            <div class="card module-progress-card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <h5 class="card-title text-success">
+                                            <i class="fas fa-book"></i> {{ progress.module.title }}
+                                        </h5>
+                                        {% if progress.is_completed %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check-circle"></i> Completed
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-warning">
+                                                <i class="fas fa-clock"></i> In Progress
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <p class="text-muted small">{{ progress.module.description|truncatewords:15 }}</p>
+                                    
+                                    <div class="progress-info mb-3">
+                                        <div class="row g-2">
+                                            <div class="col-6">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-calendar-alt"></i> Started: {{ progress.started_at|date:"M d, Y" }}
+                                                </small>
+                                            </div>
+                                            {% if progress.completed_at %}
+                                                <div class="col-6">
+                                                    <small class="text-success">
+                                                        <i class="fas fa-check"></i> Completed: {{ progress.completed_at|date:"M d, Y" }}
+                                                    </small>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="progress-bar-section">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <small class="fw-bold">Progress</small>
+                                            <small class="fw-bold text-success">{{ progress.progress_percentage|floatformat:0 }}%</small>
+                                        </div>
+                                        <div class="progress" style="height: 12px; border-radius: 10px;">
+                                            <div class="progress-bar bg-success progress-bar-striped {% if not progress.is_completed %}progress-bar-animated{% endif %}" 
+                                                 role="progressbar" 
+                                                 style="width: {{ progress.progress_percentage }}%"
+                                                 aria-valuenow="{{ progress.progress_percentage }}" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-3">
+                                        <a href="{% url 'training:module_detail' progress.module.id %}" class="btn btn-outline-success btn-sm w-100">
+                                            <i class="fas fa-arrow-right"></i> Continue Learning
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-book-open fa-5x text-muted mb-4"></i>
+                    <h4 class="text-muted">No Progress Yet</h4>
+                    <p class="text-muted mb-4">Start learning to track your progress</p>
+                    <a href="{% url 'training:modules' %}" class="btn btn-success btn-lg">
+                        <i class="fas fa-play-circle"></i> Browse Modules
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row g-3">
+        <div class="col-md-4">
+            <a href="{% url 'training:modules' %}" class="btn btn-success btn-lg w-100">
+                <i class="fas fa-book-open"></i> Browse All Modules
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{% url 'training:certificates' %}" class="btn btn-warning btn-lg w-100">
+                <i class="fas fa-certificate"></i> View Certificates
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{% url 'students:dashboard' %}" class="btn btn-info btn-lg w-100">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.stat-card {
+    transition: all 0.3s ease;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.stat-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 15px 40px rgba(0, 166, 81, 0.3) !important;
+}
+
+.stat-card .card-body {
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+    transform: rotate(45deg);
+    transition: all 0.5s;
+}
+
+.stat-card:hover::before {
+    left: 100%;
+}
+
+.pulse-icon {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 0.8;
+    }
+}
+
+.spin-icon {
+    animation: spin 3s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.quiz-stat {
+    padding: 20px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #f8f9fa, white);
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.quiz-stat:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    border-color: var(--primary-green);
+}
+
+.module-progress-card {
+    transition: all 0.3s ease;
+    border-radius: 15px;
+    position: relative;
+    overflow: hidden;
+}
+
+.module-progress-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 166, 81, 0.1), transparent);
+    transition: left 0.5s;
+}
+
+.module-progress-card:hover::before {
+    left: 100%;
+}
+
+.module-progress-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 40px rgba(0, 166, 81, 0.25) !important;
+}
+
+.progress-bar-section {
+    background: linear-gradient(135deg, rgba(123, 192, 67, 0.1), rgba(255, 255, 255, 0.5));
+    padding: 15px;
+    border-radius: 10px;
+    border: 2px solid var(--primary-green);
+    transition: all 0.3s ease;
+}
+
+.progress-bar-section:hover {
+    background: linear-gradient(135deg, rgba(123, 192, 67, 0.2), rgba(255, 255, 255, 0.7));
+    box-shadow: 0 5px 15px rgba(0, 166, 81, 0.2);
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.fade-in-left {
+    animation: fadeInLeft 0.6s ease-out;
+}
+
+.fade-in-right {
+    animation: fadeInRight 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.bg-gradient {
+    background: linear-gradient(135deg, #00a651, #7bc043) !important;
+}
+
+/* Module cards stagger animation */
+.module-progress-card {
+    animation: slideInUp 0.6s ease-out backwards;
+}
+
+.module-progress-card:nth-child(1) { animation-delay: 0.1s; }
+.module-progress-card:nth-child(2) { animation-delay: 0.2s; }
+.module-progress-card:nth-child(3) { animation-delay: 0.3s; }
+.module-progress-card:nth-child(4) { animation-delay: 0.4s; }
+.module-progress-card:nth-child(5) { animation-delay: 0.5s; }
+.module-progress-card:nth-child(6) { animation-delay: 0.6s; }
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Shimmer effect for loading */
+@keyframes shimmer {
+    0% {
+        background-position: -1000px 0;
+    }
+    100% {
+        background-position: 1000px 0;
+    }
+}
+
+.counter {
+    display: inline-block;
+    font-weight: bold;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animated Counter
+    function animateCounter(element) {
+        const target = parseInt(element.getAttribute('data-target'));
+        const duration = 2000;
+        const increment = target / (duration / 16);
+        let current = 0;
+        
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                element.textContent = target;
+                clearInterval(timer);
+            } else {
+                element.textContent = Math.floor(current);
+            }
+        }, 16);
+    }
+    
+    // Animate all counters
+    document.querySelectorAll('.counter').forEach(counter => {
+        animateCounter(counter);
+    });
+    
+    // Animate progress bars
+    setTimeout(() => {
+        document.querySelectorAll('.progress-bar[data-width]').forEach(bar => {
+            const width = bar.getAttribute('data-width');
+            bar.style.width = width + '%';
+        });
+    }, 500);
+    
+    // Add hover effect to cards
+    document.querySelectorAll('.stat-card, .module-progress-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.zIndex = '10';
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.zIndex = '1';
+        });
+    });
+});
+</script>
+
+{% endblock %}

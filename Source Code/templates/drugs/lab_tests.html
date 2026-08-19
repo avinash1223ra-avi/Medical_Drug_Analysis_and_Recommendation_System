@@ -1,0 +1,511 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Lab Tests - At Home Testing{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'drugs:drug_list' %}">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Lab Tests</li>
+        </ol>
+    </nav>
+
+    <!-- Header Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card" style="background: linear-gradient(135deg, var(--light-green), white); border: 2px solid var(--info-blue);">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-flask" style="font-size: 5rem; color: var(--info-blue); margin-bottom: 20px;"></i>
+                    <h1 class="display-4 fw-bold text-info mb-3">Book Lab Tests at Home</h1>
+                    <p class="lead text-muted mb-4">
+                        Schedule lab tests from the comfort of your home with certified technicians
+                    </p>
+                    <div class="row justify-content-center">
+                        <div class="col-md-8">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Home Collection:</strong> Our certified technicians will collect samples from your home at your convenience.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lab Test Booking Form -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-lg">
+                <div class="card-header" style="background: var(--gradient-info); color: white;">
+                    <h4 class="mb-0">
+                        <i class="fas fa-flask"></i> Book Your Lab Test
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form id="labTestForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-user text-info"></i> Patient Name *
+                                    </label>
+                                    <input type="text" name="name" id="patientName" class="form-control" placeholder="Enter patient name" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-phone text-info"></i> Contact Number *
+                                    </label>
+                                    <input type="tel" name="phone" id="patientPhone" class="form-control" placeholder="Enter contact number" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-envelope text-info"></i> Email Address *
+                                    </label>
+                                    <input type="email" name="email" id="patientEmail" class="form-control" placeholder="Enter email address" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-calendar text-info"></i> Preferred Date *
+                                    </label>
+                                    <input type="date" name="preferred_date" id="preferredDate" class="form-control" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-clock text-info"></i> Preferred Time *
+                                    </label>
+                                    <select name="preferred_time" id="preferredTime" class="form-control" required>
+                                        <option value="">Select time slot</option>
+                                        <option value="morning">Morning (8:00 AM - 12:00 PM)</option>
+                                        <option value="afternoon">Afternoon (12:00 PM - 4:00 PM)</option>
+                                        <option value="evening">Evening (4:00 PM - 8:00 PM)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-map-marked-alt text-info"></i> State *
+                                    </label>
+                                    <select name="state" id="state" class="form-control" required>
+                                        <option value="">Select state</option>
+                                        <option value="andhra-pradesh">Andhra Pradesh</option>
+                                        <option value="telangana">Telangana</option>
+                                        <option value="karnataka">Karnataka</option>
+                                        <option value="tamil-nadu">Tamil Nadu</option>
+                                        <option value="kerala">Kerala</option>
+                                        <option value="maharashtra">Maharashtra</option>
+                                        <option value="delhi">Delhi</option>
+                                        <option value="west-bengal">West Bengal</option>
+                                        <option value="gujarat">Gujarat</option>
+                                        <option value="rajasthan">Rajasthan</option>
+                                        <option value="punjab">Punjab</option>
+                                        <option value="haryana">Haryana</option>
+                                        <option value="uttar-pradesh">Uttar Pradesh</option>
+                                        <option value="madhya-pradesh">Madhya Pradesh</option>
+                                        <option value="bihar">Bihar</option>
+                                        <option value="odisha">Odisha</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-map-marker-alt text-info"></i> City *
+                                    </label>
+                                    <select name="city" id="city" class="form-control" required disabled>
+                                        <option value="">Select state first</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-mail-bulk text-info"></i> Pincode *
+                                    </label>
+                                    <input type="text" name="pincode" id="pincode" class="form-control" placeholder="Enter pincode" pattern="[0-9]{6}" maxlength="6" required>
+                                    <small class="form-text text-muted">6-digit pincode</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-map-marker-alt text-info"></i> Complete Address *
+                            </label>
+                            <textarea name="address" id="address" class="form-control" rows="3" placeholder="Enter complete address for sample collection" required></textarea>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-vial text-info"></i> Test Type *
+                            </label>
+                            <select name="test_type" id="testType" class="form-control" required>
+                                <option value="">Select test type</option>
+                                <option value="blood">Blood Test</option>
+                                <option value="urine">Urine Test</option>
+                                <option value="stool">Stool Test</option>
+                                <option value="thyroid">Thyroid Test</option>
+                                <option value="diabetes">Diabetes Test</option>
+                                <option value="lipid">Lipid Profile</option>
+                                <option value="liver">Liver Function Test</option>
+                                <option value="kidney">Kidney Function Test</option>
+                                <option value="complete">Complete Health Checkup</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-comment text-info"></i> Additional Notes
+                            </label>
+                            <textarea name="notes" id="notes" class="form-control" rows="3" placeholder="Any special instructions or notes"></textarea>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="form-label">
+                                <i class="fas fa-paper-plane text-info"></i> Booking Method *
+                            </label>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="booking_method" id="emailBooking" value="email" checked>
+                                        <label class="form-check-label" for="emailBooking">
+                                            <i class="fas fa-envelope"></i> Email
+                                        </label>
+                                        <small class="d-block text-muted">Send details via email</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="booking_method" id="whatsappBooking" value="whatsapp">
+                                        <label class="form-check-label" for="whatsappBooking">
+                                            <i class="fab fa-whatsapp"></i> WhatsApp
+                                        </label>
+                                        <small class="d-block text-muted">Quick WhatsApp booking</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="booking_method" id="urgentBooking" value="urgent">
+                                        <label class="form-check-label text-danger" for="urgentBooking">
+                                            <i class="fas fa-exclamation-triangle"></i> Urgent
+                                        </label>
+                                        <small class="d-block text-danger">Same-day collection</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="button" class="btn btn-secondary me-md-2" onclick="history.back()">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </button>
+                            <button type="submit" class="btn btn-info btn-lg">
+                                <i class="fas fa-calendar-check"></i> Book Lab Test
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="section-title text-center mb-4">
+                <i class="fas fa-star text-warning me-2"></i>Why Choose Our Lab Test Service?
+            </h3>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card h-100 text-center border-info">
+                        <div class="card-body">
+                            <i class="fas fa-home" style="font-size: 3rem; color: var(--info-blue); margin-bottom: 15px;"></i>
+                            <h5 class="card-title">Home Collection</h5>
+                            <p class="card-text">Get samples collected from the comfort of your home at your preferred time.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 text-center border-info">
+                        <div class="card-body">
+                            <i class="fas fa-certificate" style="font-size: 3rem; color: var(--info-blue); margin-bottom: 15px;"></i>
+                            <h5 class="card-title">Certified Technicians</h5>
+                            <p class="card-text">Our technicians are certified and experienced in sample collection.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 text-center border-info">
+                        <div class="card-body">
+                            <i class="fas fa-clock" style="font-size: 3rem; color: var(--info-blue); margin-bottom: 15px;"></i>
+                            <h5 class="card-title">Quick Results</h5>
+                            <p class="card-text">Get your test results quickly via email or SMS notification.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Tests -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="section-title text-center mb-4">
+                <i class="fas fa-list text-info me-2"></i>Available Lab Tests
+            </h3>
+            <div class="row g-3">
+                <div class="col-md-3 col-sm-6">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="fas fa-tint" style="font-size: 2rem; color: var(--info-blue); margin-bottom: 10px;"></i>
+                            <h6>Blood Tests</h6>
+                            <small class="text-muted">Complete Blood Count, Sugar, etc.</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="fas fa-vial" style="font-size: 2rem; color: var(--info-blue); margin-bottom: 10px;"></i>
+                            <h6>Urine Tests</h6>
+                            <small class="text-muted">Urine Analysis, Culture, etc.</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="fas fa-heartbeat" style="font-size: 2rem; color: var(--info-blue); margin-bottom: 10px;"></i>
+                            <h6>Thyroid Tests</h6>
+                            <small class="text-muted">TSH, T3, T4, etc.</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="fas fa-chart-line" style="font-size: 2rem; color: var(--info-blue); margin-bottom: 10px;"></i>
+                            <h6>Health Checkup</h6>
+                            <small class="text-muted">Complete health screening</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// State-City mapping
+const stateCityMap = {
+    'andhra-pradesh': ['Visakhapatnam', 'Vijayawada', 'Guntur', 'Nellore', 'Kurnool', 'Tirupati', 'Kakinada', 'Rajahmundry', 'Kadapa', 'Anantapur'],
+    'telangana': ['Hyderabad', 'Warangal', 'Nizamabad', 'Khammam', 'Karimnagar', 'Mahbubnagar', 'Nalgonda', 'Adilabad', 'Suryapet', 'Siddipet'],
+    'karnataka': ['Bangalore', 'Mysore', 'Hubli', 'Mangalore', 'Belgaum', 'Gulbarga', 'Davangere', 'Bellary', 'Bijapur', 'Shimoga'],
+    'tamil-nadu': ['Chennai', 'Coimbatore', 'Madurai', 'Tiruchirappalli', 'Salem', 'Tirunelveli', 'Tiruppur', 'Erode', 'Vellore', 'Thoothukudi'],
+    'kerala': ['Thiruvananthapuram', 'Kochi', 'Kozhikode', 'Thrissur', 'Kollam', 'Palakkad', 'Alappuzha', 'Malappuram', 'Kannur', 'Kottayam'],
+    'maharashtra': ['Mumbai', 'Pune', 'Nagpur', 'Thane', 'Nashik', 'Aurangabad', 'Solapur', 'Kolhapur', 'Amravati', 'Nanded'],
+    'delhi': ['New Delhi', 'North Delhi', 'South Delhi', 'East Delhi', 'West Delhi', 'Central Delhi', 'Dwarka', 'Rohini', 'Janakpuri', 'Karol Bagh'],
+    'west-bengal': ['Kolkata', 'Howrah', 'Durgapur', 'Asansol', 'Siliguri', 'Bardhaman', 'Malda', 'Baharampur', 'Habra', 'Kharagpur'],
+    'gujarat': ['Ahmedabad', 'Surat', 'Vadodara', 'Rajkot', 'Bhavnagar', 'Jamnagar', 'Junagadh', 'Gandhinagar', 'Anand', 'Nadiad'],
+    'rajasthan': ['Jaipur', 'Jodhpur', 'Kota', 'Bikaner', 'Ajmer', 'Udaipur', 'Bhilwara', 'Alwar', 'Bharatpur', 'Sikar'],
+    'punjab': ['Ludhiana', 'Amritsar', 'Jalandhar', 'Patiala', 'Bathinda', 'Mohali', 'Pathankot', 'Hoshiarpur', 'Batala', 'Moga'],
+    'haryana': ['Faridabad', 'Gurgaon', 'Panipat', 'Ambala', 'Yamunanagar', 'Rohtak', 'Hisar', 'Karnal', 'Sonipat', 'Panchkula'],
+    'uttar-pradesh': ['Lucknow', 'Kanpur', 'Ghaziabad', 'Agra', 'Varanasi', 'Meerut', 'Allahabad', 'Bareilly', 'Aligarh', 'Moradabad'],
+    'madhya-pradesh': ['Indore', 'Bhopal', 'Jabalpur', 'Gwalior', 'Ujjain', 'Sagar', 'Dewas', 'Satna', 'Ratlam', 'Rewa'],
+    'bihar': ['Patna', 'Gaya', 'Bhagalpur', 'Muzaffarpur', 'Purnia', 'Darbhanga', 'Bihar Sharif', 'Arrah', 'Begusarai', 'Katihar'],
+    'odisha': ['Bhubaneswar', 'Cuttack', 'Rourkela', 'Berhampur', 'Sambalpur', 'Puri', 'Balasore', 'Bhadrak', 'Baripada', 'Jharsuguda']
+};
+
+// Handle state selection
+document.getElementById('state').addEventListener('change', function() {
+    const state = this.value;
+    const citySelect = document.getElementById('city');
+    
+    // Clear existing options
+    citySelect.innerHTML = '<option value="">Select city</option>';
+    
+    if (state && stateCityMap[state]) {
+        // Enable city dropdown
+        citySelect.disabled = false;
+        
+        // Populate cities
+        stateCityMap[state].forEach(city => {
+            const option = document.createElement('option');
+            option.value = city.toLowerCase().replace(/\s+/g, '-');
+            option.textContent = city;
+            citySelect.appendChild(option);
+        });
+    } else {
+        citySelect.disabled = true;
+        citySelect.innerHTML = '<option value="">Select state first</option>';
+    }
+});
+
+// Handle form submission
+document.getElementById('labTestForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Get form data
+    const formData = new FormData(this);
+    const bookingMethod = formData.get('booking_method');
+    const name = formData.get('name');
+    const email = formData.get('email');
+    const phone = formData.get('phone');
+    const preferredDate = formData.get('preferred_date');
+    const preferredTime = formData.get('preferred_time');
+    const state = document.getElementById('state').options[document.getElementById('state').selectedIndex].text;
+    const city = document.getElementById('city').options[document.getElementById('city').selectedIndex].text;
+    const pincode = formData.get('pincode');
+    const address = formData.get('address');
+    const testType = formData.get('test_type');
+    const notes = formData.get('notes');
+    
+    // Prepare message content
+    const messageBody = `
+Lab Test Booking - AI MediCare Pharmacy
+========================================
+
+Patient Information:
+- Name: ${name}
+- Email: ${email}
+- Phone: ${phone}
+
+Test Details:
+- Test Type: ${testType}
+- Preferred Date: ${preferredDate}
+- Preferred Time: ${preferredTime}
+
+Collection Address:
+${address}
+City: ${city}
+State: ${state}
+Pincode: ${pincode}
+
+Additional Notes:
+${notes || 'None provided'}
+
+========================================
+Please arrange sample collection at the specified time.
+`;
+    
+    // Route based on booking method
+    if (bookingMethod === 'email') {
+        // Redirect to email client
+        const subject = encodeURIComponent(`Lab Test Booking - ${name} - ${testType}`);
+        const body = encodeURIComponent(messageBody);
+        const mailtoLink = `mailto:avinashchowdary1223ra@gmail.com?subject=${subject}&body=${body}`;
+        
+        alert(`✓ Redirecting to your email client...\n\nYou will be able to send your lab test booking directly to our team at:\navinashchowdary1223ra@gmail.com`);
+        window.location.href = mailtoLink;
+        
+    } else if (bookingMethod === 'whatsapp') {
+        // Redirect to WhatsApp
+        const whatsappMessage = encodeURIComponent(
+`🧪 *Lab Test Booking Request*
+
+*Patient Information:*
+Name: ${name}
+Email: ${email}
+Phone: ${phone}
+
+*Test Details:*
+Test Type: ${testType}
+Preferred Date: ${preferredDate}
+Preferred Time: ${preferredTime}
+
+*Collection Address:*
+${address}
+City: ${city}
+State: ${state}
+Pincode: ${pincode}
+
+*Additional Notes:*
+${notes || 'None provided'}
+
+_Please confirm the booking and arrange sample collection._`
+        );
+        
+        const whatsappLink = `https://wa.me/919515222383?text=${whatsappMessage}`;
+        
+        alert(`📱 Redirecting to WhatsApp...\n\nYou will be able to send your lab test booking directly to:\n+91-9515222383\n\nOur team will confirm your booking soon.`);
+        window.open(whatsappLink, '_blank');
+        
+    } else if (bookingMethod === 'urgent') {
+        // Redirect to WhatsApp with URGENT alert
+        const urgentWhatsappMessage = encodeURIComponent(
+`🚨 *URGENT - SAME DAY LAB TEST BOOKING* 🚨
+
+⚠️ *IMMEDIATE SAMPLE COLLECTION REQUIRED* ⚠️
+
+*Patient Information:*
+Name: ${name}
+Email: ${email}
+Phone: ${phone}
+
+*Test Details:*
+Test Type: ${testType}
+Preferred Date: ${preferredDate} (TODAY/URGENT)
+Preferred Time: ${preferredTime}
+
+*Collection Address:*
+${address}
+City: ${city}
+State: ${state}
+Pincode: ${pincode}
+
+*Additional Notes:*
+${notes || 'None provided'}
+
+🚨 *This is an urgent same-day lab test booking. Please arrange collection immediately.*`
+        );
+        
+        const urgentWhatsappLink = `https://wa.me/919515222383?text=${urgentWhatsappMessage}`;
+        
+        const confirmUrgent = confirm(
+`🚨 URGENT LAB TEST BOOKING 🚨
+
+You are about to request SAME-DAY sample collection.
+
+This will notify our lab team immediately to arrange urgent sample collection at your location.
+
+⚠️ IMPORTANT: Same-day collection is subject to availability in your area. Our team will confirm the earliest possible time slot.
+
+Do you want to proceed with sending this URGENT booking request via WhatsApp?`
+        );
+        
+        if (confirmUrgent) {
+            window.open(urgentWhatsappLink, '_blank');
+        } else {
+            return;
+        }
+    }
+    
+    // Reset form after a short delay
+    setTimeout(() => {
+        this.reset();
+        document.getElementById('city').disabled = true;
+        document.getElementById('city').innerHTML = '<option value="">Select state first</option>';
+    }, 1000);
+});
+</script>
+{% endblock %}

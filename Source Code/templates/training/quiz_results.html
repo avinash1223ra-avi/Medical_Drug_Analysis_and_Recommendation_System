@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block title %}Quiz Results - {{ attempt.quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'drugs:drug_list' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'training:modules' %}">Training Modules</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'training:module_detail' attempt.quiz.module.id %}">{{ attempt.quiz.module.title }}</a></li>
+            <li class="breadcrumb-item active">Quiz Results</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Results Header -->
+            <div class="card shadow-lg border-0 mb-4">
+                <div class="card-header text-center {% if attempt.is_passed %}bg-success{% else %}bg-danger{% endif %} text-white" style="padding: 30px;">
+                    <i class="fas {% if attempt.is_passed %}fa-check-circle{% else %}fa-times-circle{% endif %} fa-4x mb-3"></i>
+                    <h2 class="mb-2">{% if attempt.is_passed %}Congratulations! You Passed!{% else %}Quiz Not Passed{% endif %}</h2>
+                    <h1 class="display-3 mb-0">{{ attempt.score|floatformat:1 }}%</h1>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Statistics -->
+                    <div class="row text-center mb-4">
+                        <div class="col-md-3">
+                            <div class="stat-card p-3 border rounded">
+                                <i class="fas fa-clipboard-list fa-2x text-primary mb-2"></i>
+                                <h4 class="mb-0">{{ total_questions }}</h4>
+                                <small class="text-muted">Total Questions</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card p-3 border rounded">
+                                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                                <h4 class="mb-0">{{ correct_answers }}</h4>
+                                <small class="text-muted">Correct Answers</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card p-3 border rounded">
+                                <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
+                                <h4 class="mb-0">{{ incorrect_answers }}</h4>
+                                <small class="text-muted">Incorrect Answers</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card p-3 border rounded">
+                                <i class="fas fa-trophy fa-2x text-warning mb-2"></i>
+                                <h4 class="mb-0">{{ attempt.quiz.passing_score|floatformat:0 }}%</h4>
+                                <small class="text-muted">Passing Score</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="mb-4">
+                        <h5 class="mb-2">Your Performance</h5>
+                        <div class="progress" style="height: 30px;">
+                            <div class="progress-bar {% if attempt.is_passed %}bg-success{% else %}bg-danger{% endif %}" 
+                                 style="width: {{ attempt.score }}%">
+                                {{ attempt.score|floatformat:1 }}%
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between mt-1">
+                            <small class="text-muted">0%</small>
+                            <small class="text-muted">Passing: {{ attempt.quiz.passing_score }}%</small>
+                            <small class="text-muted">100%</small>
+                        </div>
+                    </div>
+
+                    <!-- Attempt Info -->
+                    <div class="alert {% if attempt.is_passed %}alert-success{% else %}alert-warning{% endif %}">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <i class="fas fa-info-circle"></i> <strong>Attempt:</strong> {{ attempt.attempt_number }} of {{ attempt.quiz.max_attempts }}
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <i class="fas fa-calendar"></i> <strong>Completed:</strong> {{ attempt.completed_at|date:"M d, Y H:i" }}
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if not attempt.is_passed and attempt.attempt_number < attempt.quiz.max_attempts %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-lightbulb"></i> <strong>Don't give up!</strong> You have {{ attempt.quiz.max_attempts|add:"-"|add:attempt.attempt_number }} more attempt(s) remaining. Review the lessons and try again!
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Detailed Results -->
+            <div class="card shadow-lg border-0">
+                <div class="card-header" style="background: linear-gradient(135deg, var(--primary-green), var(--secondary-green)); color: white; padding: 20px;">
+                    <h4 class="mb-0"><i class="fas fa-list-check"></i> Detailed Results</h4>
+                </div>
+                <div class="card-body p-4">
+                    {% for result in results %}
+                        <div class="question-result card mb-3 {% if result.is_correct %}border-success{% else %}border-danger{% endif %}">
+                            <div class="card-header {% if result.is_correct %}bg-success bg-opacity-10{% else %}bg-danger bg-opacity-10{% endif %}">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <h5 class="mb-0">
+                                        <span class="badge {% if result.is_correct %}bg-success{% else %}bg-danger{% endif %} me-2">
+                                            Q{{ forloop.counter }}
+                                        </span>
+                                        {{ result.question.question_text }}
+                                    </h5>
+                                    <span class="badge {% if result.is_correct %}bg-success{% else %}bg-danger{% endif %}">
+                                        {% if result.is_correct %}
+                                            <i class="fas fa-check"></i> Correct
+                                        {% else %}
+                                            <i class="fas fa-times"></i> Incorrect
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p class="mb-1"><strong>Your Answer:</strong></p>
+                                        <div class="alert {% if result.is_correct %}alert-success{% else %}alert-danger{% endif %} mb-0">
+                                            {% if result.user_answer.option_text %}
+                                                {{ result.user_answer.option_text }}
+                                            {% else %}
+                                                {{ result.user_answer }}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% if not result.is_correct %}
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Correct Answer:</strong></p>
+                                            <div class="alert alert-success mb-0">
+                                                {{ result.correct_answer.option_text }}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="mt-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-star"></i> Points: {{ result.points_earned }} / {{ result.question.points }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="text-center mt-4">
+                <a href="{% url 'training:module_detail' attempt.quiz.module.id %}" class="btn btn-primary btn-lg me-2">
+                    <i class="fas fa-arrow-left"></i> Back to Module
+                </a>
+                {% if not attempt.is_passed and attempt.attempt_number < attempt.quiz.max_attempts %}
+                    <a href="{% url 'training:take_quiz' attempt.quiz.id %}" class="btn btn-warning btn-lg">
+                        <i class="fas fa-redo"></i> Retake Quiz
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.stat-card {
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.question-result {
+    transition: all 0.3s ease;
+}
+
+.question-result:hover {
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.bg-opacity-10 {
+    opacity: 0.1;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.question-result {
+    animation: fadeIn 0.5s ease forwards;
+}
+
+.question-result:nth-child(1) { animation-delay: 0.1s; }
+.question-result:nth-child(2) { animation-delay: 0.2s; }
+.question-result:nth-child(3) { animation-delay: 0.3s; }
+.question-result:nth-child(4) { animation-delay: 0.4s; }
+.question-result:nth-child(5) { animation-delay: 0.5s; }
+.question-result:nth-child(6) { animation-delay: 0.6s; }
+</style>
+
+{% endblock %}

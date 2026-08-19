@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ drug.name }} - MediCare Pharmacy{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'drugs:drug_list' %}">Medicines</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'drugs:drugs_by_category' drug.category.id %}">{{ drug.category.name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ drug.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Product Image and Basic Info -->
+        <div class="col-md-5">
+            <div class="card">
+                <div class="product-image" style="height: 400px;">
+                    <i class="fas fa-pills" style="font-size: 6rem;"></i>
+                </div>
+                <div class="card-body text-center">
+                    <h2 class="text-success">{{ drug.name }}</h2>
+                    <p class="text-muted">{{ drug.generic_name|default:"Generic Medicine" }}</p>
+                    <div class="d-flex justify-content-center align-items-center mb-3">
+                        <span class="product-price me-3">₹299</span>
+                        <small class="text-muted text-decoration-line-through me-3">₹399</small>
+                        <span class="badge bg-success">25% OFF</span>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-success btn-lg" onclick="addToCart({{ drug.id }}, '{{ drug.name|escapejs }}', this)">
+                            <i class="fas fa-cart-plus"></i> Add to Cart
+                        </button>
+                        <a href="{% url 'drugs:upload_prescription' %}" class="btn btn-warning btn-lg text-dark fw-semibold">
+                            <i class="fas fa-bolt"></i> Buy Now
+                        </a>
+                        <button class="btn btn-outline-success">
+                            <i class="fas fa-heart"></i> Add to Wishlist
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Details -->
+        <div class="col-md-7">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-info-circle"></i> Product Information</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-tag text-success"></i> Category</h6>
+                            <p class="text-muted">{{ drug.category.name }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-industry text-success"></i> Manufacturer</h6>
+                            <p class="text-muted">{{ drug.manufacturer|default:"Generic Pharma" }}</p>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-weight text-success"></i> Strength</h6>
+                            <p class="text-muted">{{ drug.strength|default:"As per prescription" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-capsules text-success"></i> Dosage Form</h6>
+                            <p class="text-muted">{{ drug.dosage_form|default:"Tablet" }}</p>
+                        </div>
+                    </div>
+                    
+                    <h6><i class="fas fa-file-medical text-success"></i> Description</h6>
+                    <p class="text-muted">{{ drug.description }}</p>
+                    
+                    <h6><i class="fas fa-target text-success"></i> Indication</h6>
+                    <p class="text-muted">{{ drug.indication }}</p>
+                </div>
+            </div>
+
+            <!-- Safety Information -->
+            <div class="card mt-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Safety Information</h5>
+                </div>
+                <div class="card-body">
+                    {% if drug.contraindications %}
+                        <h6><i class="fas fa-ban text-danger"></i> Contraindications</h6>
+                        <p class="text-muted">{{ drug.contraindications }}</p>
+                    {% endif %}
+                    
+                    {% if drug.side_effects %}
+                        <h6><i class="fas fa-exclamation-circle text-warning"></i> Side Effects</h6>
+                        <p class="text-muted">{{ drug.side_effects }}</p>
+                    {% endif %}
+                    
+                    {% if drug.interactions %}
+                        <h6><i class="fas fa-exchange-alt text-info"></i> Drug Interactions</h6>
+                        <p class="text-muted">{{ drug.interactions }}</p>
+                    {% endif %}
+                    
+                    {% if drug.storage_conditions %}
+                        <h6><i class="fas fa-thermometer-half text-primary"></i> Storage Conditions</h6>
+                        <p class="text-muted">{{ drug.storage_conditions }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <a href="{% url 'drugs:drug_list' %}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-arrow-left"></i> Back to Medicines
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'drugs:add_analysis' drug.id %}" class="btn btn-success w-100">
+                                    <i class="fas fa-flask"></i> Add Analysis
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if user.is_authenticated and user.is_staff or drug.created_by == user %}
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <a href="{% url 'drugs:edit_drug' drug.id %}" class="btn btn-outline-secondary w-100">
+                                    <i class="fas fa-edit"></i> Edit Medicine
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="{% url 'drugs:delete_drug' drug.id %}" class="btn btn-outline-danger w-100">
+                                    <i class="fas fa-trash"></i> Delete Medicine
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analysis Results -->
+    {% if analyses %}
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h4 class="mb-0"><i class="fas fa-chart-line"></i> Quality Analysis Results</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for analysis in analyses %}
+                                <div class="col-md-6 mb-4">
+                                    <div class="card border-0 shadow-sm">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <h6 class="text-success">{{ analysis.get_analysis_type_display }}</h6>
+                                                <span class="badge {% if analysis.is_passed %}bg-success{% else %}bg-danger{% endif %}">
+                                                    {% if analysis.is_passed %}Passed{% else %}Failed{% endif %}
+                                                </span>
+                                            </div>
+                                            <p class="text-muted mb-2">
+                                                <small>
+                                                    <i class="fas fa-user"></i> {{ analysis.performed_by.get_full_name|default:analysis.performed_by.username }}<br>
+                                                    <i class="fas fa-calendar"></i> {{ analysis.analysis_date|date:"M d, Y" }}
+                                                </small>
+                                            </p>
+                                            <p class="mb-3">{{ analysis.conclusion|truncatewords:20 }}</p>
+                                            <a href="{% url 'drugs:view_analysis' analysis.id %}" class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-eye"></i> View Full Report
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Related Products -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="section-title">Related Medicines</h3>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <div class="product-card">
+                        <div class="product-image">
+                            <i class="fas fa-pills"></i>
+                        </div>
+                        <div class="product-info">
+                            <h6 class="product-name">Related Medicine 1</h6>
+                            <p class="text-muted">Same category</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="product-price">₹199</span>
+                                <button class="add-btn btn-sm">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="product-card">
+                        <div class="product-image">
+                            <i class="fas fa-pills"></i>
+                        </div>
+                        <div class="product-info">
+                            <h6 class="product-name">Related Medicine 2</h6>
+                            <p class="text-muted">Same category</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="product-price">₹249</span>
+                                <button class="add-btn btn-sm">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="product-card">
+                        <div class="product-image">
+                            <i class="fas fa-pills"></i>
+                        </div>
+                        <div class="product-info">
+                            <h6 class="product-name">Related Medicine 3</h6>
+                            <p class="text-muted">Same category</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="product-price">₹299</span>
+                                <button class="add-btn btn-sm">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="product-card">
+                        <div class="product-image">
+                            <i class="fas fa-pills"></i>
+                        </div>
+                        <div class="product-info">
+                            <h6 class="product-name">Related Medicine 4</h6>
+                            <p class="text-muted">Same category</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="product-price">₹349</span>
+                                <button class="add-btn btn-sm">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}My Prescriptions - AI MediCare Pharmacy{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card" style="background: var(--gradient-primary); color: white;">
+                <div class="card-body text-center py-5">
+                    <h1 class="display-4 fw-bold mb-3">
+                        <i class="fas fa-file-medical-alt"></i> My Prescriptions
+                    </h1>
+                    <p class="lead mb-0">
+                        Track and manage all your uploaded prescriptions
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload New Prescription Button -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'drugs:upload_prescription' %}" class="btn btn-success btn-lg">
+                <i class="fas fa-plus"></i> Upload New Prescription
+            </a>
+        </div>
+    </div>
+
+    <!-- Prescriptions List -->
+    <div class="row">
+        <div class="col-12">
+            {% if prescriptions %}
+                <div class="row">
+                    {% for prescription in prescriptions %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100 prescription-card">
+                                <div class="card-header bg-{{ prescription.get_status_badge_class }} text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-file-medical"></i> Prescription #{{ prescription.id }}
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <!-- Prescription Image Thumbnail -->
+                                    {% if prescription.prescription_image %}
+                                        <div class="text-center mb-3">
+                                            <img src="{{ prescription.prescription_image.url }}" alt="Prescription" class="img-fluid rounded" style="max-height: 150px;">
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <!-- Patient Info -->
+                                    <p class="mb-2"><strong>Patient:</strong> {{ prescription.patient_name }}</p>
+                                    <p class="mb-2"><strong>Age:</strong> {{ prescription.patient_age }} years</p>
+                                    <p class="mb-2"><strong>Uploaded:</strong> {{ prescription.uploaded_at|date:"M d, Y" }}</p>
+                                    
+                                    <!-- Status Badge -->
+                                    <p class="mb-3">
+                                        <strong>Status:</strong>
+                                        <span class="badge bg-{{ prescription.get_status_badge_class }}">
+                                            {{ prescription.get_status_display }}
+                                        </span>
+                                    </p>
+                                    
+                                    <!-- Recommended Medicines Count -->
+                                    {% if prescription.recommended_drugs.count > 0 %}
+                                        <div class="alert alert-success py-2 px-2 small mb-3">
+                                            <i class="fas fa-pills"></i> {{ prescription.recommended_drugs.count }} medicine(s) recommended
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <!-- Action Buttons -->
+                                    <div class="d-grid gap-2">
+                                        <a href="{% url 'drugs:prescription_detail' prescription.id %}" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-eye"></i> View Details
+                                        </a>
+                                        <a href="{% url 'drugs:prescription_recommendations' prescription.id %}" class="btn btn-success btn-sm">
+                                            <i class="fas fa-star"></i> View Recommendations
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-file-medical fa-5x text-muted mb-4"></i>
+                        <h4 class="text-muted mb-3">No Prescriptions Yet</h4>
+                        <p class="text-muted mb-4">Upload your first prescription to get started</p>
+                        <a href="{% url 'drugs:upload_prescription' %}" class="btn btn-success btn-lg">
+                            <i class="fas fa-upload"></i> Upload Prescription
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.prescription-card {
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.prescription-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 166, 81, 0.2);
+    border-color: var(--primary-green);
+}
+</style>
+{% endblock %}

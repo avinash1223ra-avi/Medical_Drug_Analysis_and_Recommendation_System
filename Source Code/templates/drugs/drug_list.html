@@ -1,0 +1,560 @@
+{% extends 'base.html' %}
+
+{% block title %}AI MediCare Pharmacy - Your AI Health Partner{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section fade-in-up" style="background: linear-gradient(135deg, var(--light-green), white); padding: 80px 0; margin-bottom: 40px; position: relative; overflow: hidden;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="hero-content">
+                    <h1 class="display-4 fw-bold text-success mb-3" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.1);">
+                        <i class="fas fa-pills"></i> <span class="welcome-text-reveal"></span>
+                    </h1>
+                    <p class="lead text-muted mb-4" style="font-size: 1.2rem; line-height: 1.6;">
+                        Your trusted AI-powered health partner for medicines, lab tests, and health education. 
+                        Get authentic medicines delivered to your doorstep with our advanced AI drug analysis system.
+                    </p>
+                    
+                    <!-- Enhanced Search Bar -->
+                    <div class="search-container" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border-radius: 50px; padding: 20px 30px; box-shadow: var(--shadow-strong); border: 2px solid transparent;">
+                        <form method="get" action="{% url 'drugs:drug_search' %}" class="d-flex align-items-center">
+                            <i class="fas fa-search text-success me-3" style="font-size: 1.2rem;"></i>
+                            <input type="text" class="search-input" name="search" 
+                                   placeholder="Search for medicines, ingredients, or health conditions..."
+                                   style="border: none; outline: none; flex: 1; font-size: 1.1rem; background: transparent;">
+                            <button type="submit" class="search-btn ms-3" style="background: var(--gradient-primary); border: none; border-radius: 30px; padding: 12px 30px; color: white; font-weight: 700;">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Quick Action Buttons -->
+                    <div class="mt-4">
+                        <a href="{% url 'drugs:drug_analysis_system' %}" class="btn btn-outline-success me-3 mb-2">
+                            <i class="fas fa-microscope"></i> Drug Analysis
+                        </a>
+                        <a href="{% url 'drugs:drug_search' %}" class="btn btn-outline-primary me-3 mb-2">
+                            <i class="fas fa-shopping-cart"></i> Browse Medicines
+                        </a>
+                        <a href="{% url 'training:modules' %}" class="btn btn-outline-warning me-3 mb-2">
+                            <i class="fas fa-graduation-cap"></i> Health Education
+                        </a>
+                        <a href="{% url 'admin_panel:login' %}" class="btn btn-outline-danger mb-2">
+                            <i class="fas fa-shield-alt"></i> Admin Panel
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="hero-image" style="position: relative;">
+                    <i class="fas fa-user-md" style="font-size: 8rem; color: var(--primary-green); opacity: 0.8; animation: float 4s ease-in-out infinite;"></i>
+                    <div class="floating-icons" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0;">
+                        <i class="fas fa-pills" style="position: absolute; top: 20%; left: 10%; font-size: 2rem; color: var(--accent-orange); animation: bounce 3s infinite;"></i>
+                        <i class="fas fa-heartbeat" style="position: absolute; top: 60%; right: 15%; font-size: 2rem; color: var(--danger-red); animation: pulse 2s infinite;"></i>
+                        <i class="fas fa-shield-alt" style="position: absolute; bottom: 30%; left: 20%; font-size: 2rem; color: var(--info-blue); animation: rotate 4s linear infinite;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Enhanced Background Decoration -->
+    <div class="hero-decoration" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; z-index: -1;">
+        <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: var(--primary-green); opacity: 0.1; border-radius: 50%; animation: float 6s ease-in-out infinite;"></div>
+        <div style="position: absolute; bottom: -100px; left: -100px; width: 300px; height: 300px; background: var(--accent-orange); opacity: 0.1; border-radius: 50%; animation: float 8s ease-in-out infinite reverse;"></div>
+        <div style="position: absolute; top: 50%; left: 50%; width: 150px; height: 150px; background: var(--info-blue); opacity: 0.05; border-radius: 50%; animation: pulse 4s ease-in-out infinite; transform: translate(-50%, -50%);"></div>
+    </div>
+</div>
+
+<style>
+@keyframes float {
+    0%, 100% { transform: translateY(0px) rotateZ(0deg); }
+    25% { transform: translateY(-20px) rotateZ(2deg); }
+    50% { transform: translateY(-10px) rotateZ(0deg); }
+    75% { transform: translateY(-15px) rotateZ(-2deg); }
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0) scale(1); }
+    40% { transform: translateY(-15px) scale(1.1); }
+    60% { transform: translateY(-8px) scale(1.05); }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.2); opacity: 0.8; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes rotate {
+    0% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(90deg) scale(1.1); }
+    50% { transform: rotate(180deg) scale(1); }
+    75% { transform: rotate(270deg) scale(1.1); }
+    100% { transform: rotate(360deg) scale(1); }
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-image {
+    position: relative;
+    z-index: 1;
+}
+
+/* Welcome Text Reveal Animation */
+.welcome-text-reveal {
+    display: inline-block;
+    min-width: 400px;
+}
+
+.welcome-text-reveal .letter {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(-20px);
+    animation: revealLetter 0.5s forwards;
+}
+
+@keyframes revealLetter {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.welcome-text-reveal .letter.space {
+    width: 0.3em;
+}
+</style>
+
+<!-- Our Services Section -->
+<div class="container mb-5 fade-in-up">
+    <h2 class="section-title text-center mb-5" style="color: var(--dark-green); font-weight: 700; position: relative;">
+        <i class="fas fa-star text-warning me-2"></i>Our Services
+        <div style="position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 80px; height: 3px; background: var(--gradient-primary); border-radius: 2px;"></div>
+    </h2>
+    
+    <!-- Primary Services Row -->
+    <div class="row mb-4 justify-content-center">
+        <div class="col-lg-4 col-md-6 mb-4 fade-in-left">
+            <a href="{% url 'drugs:upload_prescription' %}" class="text-decoration-none">
+                <div class="service-card-primary" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 3px solid var(--primary-green); border-radius: 25px; padding: 40px 30px; text-align: center; box-shadow: var(--shadow-medium); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); min-height: 280px; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <i class="fas fa-file-medical" style="font-size: 3.5rem; color: var(--primary-green); margin-bottom: 20px; display: block;"></i>
+                        <h4 style="color: var(--dark-green); font-weight: 700; margin-bottom: 12px; font-size: 1.4rem;">Upload Prescription</h4>
+                        <p class="text-muted mb-3" style="font-size: 1rem; font-weight: 500;">Quick & Easy</p>
+                    </div>
+                    <p style="font-size: 0.95rem; color: #666; line-height: 1.5; margin-bottom: 0;">Upload your prescription and get medicines delivered to your doorstep within 24 hours.</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-4 fade-in-up">
+            <a href="{% url 'drugs:drug_search' %}" class="text-decoration-none">
+                <div class="service-card-primary" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 3px solid var(--accent-orange); border-radius: 25px; padding: 40px 30px; text-align: center; box-shadow: var(--shadow-medium); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); min-height: 280px; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <i class="fas fa-percentage" style="font-size: 3.5rem; color: var(--accent-orange); margin-bottom: 20px; display: block;"></i>
+                        <h4 style="color: var(--dark-green); font-weight: 700; margin-bottom: 12px; font-size: 1.4rem;">Get 15% Off</h4>
+                        <p class="text-muted mb-3" style="font-size: 1rem; font-weight: 500;">First Order</p>
+                    </div>
+                    <p style="font-size: 0.95rem; color: #666; line-height: 1.5; margin-bottom: 0;">Special discount for new customers on their first medicine order.</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-4 fade-in-right">
+            <a href="{% url 'drugs:lab_tests' %}" class="text-decoration-none">
+                <div class="service-card-primary" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 3px solid var(--info-blue); border-radius: 25px; padding: 40px 30px; text-align: center; box-shadow: var(--shadow-medium); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); min-height: 280px; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <i class="fas fa-flask" style="font-size: 3.5rem; color: var(--info-blue); margin-bottom: 20px; display: block;"></i>
+                        <h4 style="color: var(--dark-green); font-weight: 700; margin-bottom: 12px; font-size: 1.4rem;">Book Lab Tests</h4>
+                        <p class="text-muted mb-3" style="font-size: 1rem; font-weight: 500;">At Home</p>
+                    </div>
+                    <p style="font-size: 0.95rem; color: #666; line-height: 1.5; margin-bottom: 0;">Schedule lab tests from the comfort of your home with certified technicians.</p>
+                </div>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Secondary Services Row -->
+    <div class="row">
+        <div class="col-lg-4 col-md-6 mb-3">
+            <a href="{% url 'training:modules' %}" class="text-decoration-none">
+                <div class="service-card-medium" style="background: linear-gradient(135deg, #fff, #f8f9fa); border: 2px solid var(--warning-yellow); border-radius: 15px; padding: 20px; text-align: center; box-shadow: var(--shadow-soft); transition: all 0.3s ease;">
+                    <i class="fas fa-book" style="font-size: 2rem; color: var(--warning-yellow); margin-bottom: 15px;"></i>
+                    <h5 style="color: var(--dark-green); font-weight: 600; margin-bottom: 8px;">Health Resources</h5>
+                    <small class="text-muted">Expert Guides</small>
+                </div>
+            </a>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-3">
+            <a href="{% url 'drugs:consult_doctor' %}" class="text-decoration-none">
+                <div class="service-card-medium" style="background: linear-gradient(135deg, #fff, #f8f9fa); border: 2px solid var(--danger-red); border-radius: 15px; padding: 20px; text-align: center; box-shadow: var(--shadow-soft); transition: all 0.3s ease;">
+                    <i class="fas fa-stethoscope" style="font-size: 2rem; color: var(--danger-red); margin-bottom: 15px;"></i>
+                    <h5 style="color: var(--dark-green); font-weight: 600; margin-bottom: 8px;">Consult Doctor</h5>
+                    <small class="text-muted">24/7 Available</small>
+                </div>
+            </a>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-3">
+            <a href="{% url 'drugs:drug_analysis_system' %}" class="text-decoration-none">
+                <div class="service-card-medium" style="background: linear-gradient(135deg, #fff, #f8f9fa); border: 2px solid var(--purple-accent); border-radius: 15px; padding: 20px; text-align: center; box-shadow: var(--shadow-soft); transition: all 0.3s ease;">
+                    <i class="fas fa-microscope" style="font-size: 2rem; color: var(--purple-accent); margin-bottom: 15px;"></i>
+                    <h5 style="color: var(--dark-green); font-weight: 600; margin-bottom: 8px;">Drug Analysis</h5>
+                    <small class="text-muted">AI Powered</small>
+                </div>
+            </a>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-3">
+            <a href="{% url 'admin_panel:login' %}" class="text-decoration-none">
+                <div class="service-card-medium" style="background: linear-gradient(135deg, #fff, #f8f9fa); border: 2px solid #dc3545; border-radius: 15px; padding: 20px; text-align: center; box-shadow: var(--shadow-soft); transition: all 0.3s ease;">
+                    <i class="fas fa-shield-alt" style="font-size: 2rem; color: #dc3545; margin-bottom: 15px;"></i>
+                    <h5 style="color: var(--dark-green); font-weight: 600; margin-bottom: 8px;">Admin Panel</h5>
+                    <small class="text-muted">System Access</small>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.service-card-primary:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: var(--shadow-strong);
+    z-index: 10;
+}
+
+.service-card-medium:hover {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: var(--shadow-medium);
+    z-index: 10;
+}
+
+/* Health Condition Cards */
+.health-card {
+    border: 2px solid transparent;
+    border-radius: 20px;
+    background-color: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    padding: 25px;
+    cursor: pointer;
+    text-align: center;
+    display: block;
+    color: inherit;
+}
+
+.health-card:hover {
+    border-color: var(--primary-green);
+    box-shadow: 0 4px 20px rgba(0, 166, 90, 0.2);
+    transform: translateY(-5px);
+    text-decoration: none;
+    color: inherit;
+}
+
+.health-card.active {
+    border-color: var(--primary-green);
+    background: linear-gradient(135deg, var(--light-green), white);
+    box-shadow: 0 4px 20px rgba(0, 166, 90, 0.3);
+}
+
+.health-card i {
+    font-size: 2.5rem;
+    color: var(--primary-green);
+    margin-bottom: 10px;
+}
+
+.health-card p {
+    font-weight: 500;
+    color: #333;
+    margin: 0;
+}
+
+/* Info Cards Below */
+.info-card {
+    background-color: #fff;
+    border-radius: 15px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    padding: 30px;
+    text-align: center;
+    transition: all 0.3s ease;
+    display: block;
+    color: inherit;
+}
+
+.info-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 20px rgba(0, 166, 90, 0.2);
+    text-decoration: none;
+    color: inherit;
+}
+
+.info-card i {
+    font-size: 2.5rem;
+    color: var(--primary-green);
+    margin-bottom: 10px;
+}
+
+.info-card h5 {
+    font-weight: 600;
+    margin-top: 10px;
+    color: var(--dark-green);
+}
+
+.info-card p {
+    color: #555;
+    font-size: 0.95rem;
+}
+
+@media (max-width: 768px) {
+    .service-card-primary {
+        padding: 25px 20px !important;
+        min-height: 250px !important;
+    }
+    
+    .service-card-primary i {
+        font-size: 3rem !important;
+    }
+    
+    .service-card-primary h4 {
+        font-size: 1.2rem !important;
+    }
+    
+    .service-card-primary p {
+        font-size: 0.9rem !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .service-card-primary {
+        padding: 20px 15px !important;
+        min-height: 220px !important;
+    }
+    
+    .service-card-primary i {
+        font-size: 2.5rem !important;
+    }
+    
+    .service-card-primary h4 {
+        font-size: 1.1rem !important;
+    }
+    
+    .health-card {
+        padding: 15px !important;
+    }
+    
+    .health-card i {
+        font-size: 2rem !important;
+    }
+    
+    .health-card p {
+        font-size: 0.9rem !important;
+    }
+    
+    .info-card {
+        padding: 20px !important;
+    }
+    
+    .info-card i {
+        font-size: 2rem !important;
+    }
+    
+    .info-card h5 {
+        font-size: 1.1rem !important;
+    }
+    
+    .info-card p {
+        font-size: 0.85rem !important;
+    }
+}
+</style>
+
+<!-- Browse by Health Conditions -->
+<div class="container mb-5 fade-in-up">
+    <h2 class="section-title" style="font-weight: 700; color: var(--dark-green); text-align: center; margin-top: 40px;">
+        Browse by Health Conditions
+    </h2>
+    <div class="row justify-content-center mt-4 g-4">
+        <div class="col-md-2 col-6 fade-in-left">
+            <a href="{% url 'drugs:drug_search' %}?search=cold flu" class="text-decoration-none">
+                <div class="health-card">
+                    <i class="fa-solid fa-temperature-three-quarters"></i>
+                    <p>Cold & Flu</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-2 col-6 fade-in-up">
+            <a href="{% url 'drugs:drug_search' %}?search=pain relief" class="text-decoration-none">
+                <div class="health-card">
+                    <i class="fa-solid fa-bandage"></i>
+                    <p>Pain Relief</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-2 col-6 fade-in-up">
+            <a href="{% url 'drugs:drug_search' %}?search=diabetes" class="text-decoration-none">
+                <div class="health-card">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    <p>Diabetes Care</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-2 col-6 fade-in-up">
+            <a href="{% url 'drugs:drug_search' %}?search=heart" class="text-decoration-none">
+                <div class="health-card">
+                    <i class="fa-solid fa-heart"></i>
+                    <p>Heart Care</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-2 col-6 fade-in-up">
+            <a href="{% url 'drugs:drug_search' %}?search=fever" class="text-decoration-none">
+                <div class="health-card">
+                    <i class="fa-solid fa-temperature-high"></i>
+                    <p>Fever</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-2 col-6 fade-in-right">
+            <a href="{% url 'drugs:drug_search' %}?search=skin" class="text-decoration-none">
+                <div class="health-card">
+                    <i class="fa-solid fa-hand-holding-medical"></i>
+                    <p>Skin Care</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container mb-5">
+    <div class="row mt-5 g-4 text-center">
+        <div class="col-md-4">
+            <a href="{% url 'drugs:drug_search' %}" class="text-decoration-none">
+                <div class="info-card">
+                    <i class="fa-solid fa-truck-fast"></i>
+                    <h5>Fast Delivery</h5>
+                    <p>Get medicines delivered to your doorstep within 24 hours</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{% url 'drugs:drug_search' %}" class="text-decoration-none">
+                <div class="info-card">
+                    <i class="fa-solid fa-shield-heart"></i>
+                    <h5>Authentic Medicines</h5>
+                    <p>100% genuine and quality assured medicines from licensed pharmacies</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{% url 'drugs:drug_search' %}" class="text-decoration-none">
+                <div class="info-card">
+                    <i class="fa-solid fa-percent"></i>
+                    <h5>Best Prices</h5>
+                    <p>Competitive pricing with regular discounts and offers</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Health Tips Banner -->
+<div class="container mt-5">
+    <div class="card" style="background: linear-gradient(135deg, var(--light-green), white);">
+        <div class="card-body text-center py-5">
+            <h3 class="text-success mb-3">
+                <i class="fas fa-lightbulb"></i> Health Tips & Support
+            </h3>
+            <p class="lead text-muted mb-4">
+                Ask anything about your health. Get trusted answers directly from our medical experts.
+            </p>
+            <div class="row justify-content-center">
+                <div class="col-md-4 mb-3">
+                    <a href="{% url 'drugs:health_tips' %}" class="btn btn-warning btn-lg w-100">
+                        <i class="fas fa-comment-medical"></i> Ask Health Expert
+                    </a>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <a href="{% url 'drugs:help' %}" class="btn btn-info btn-lg w-100">
+                        <i class="fas fa-question-circle"></i> Help Center
+                    </a>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <a href="{% url 'drugs:contact' %}" class="btn btn-success btn-lg w-100">
+                        <i class="fas fa-phone"></i> Contact Us
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+{% if not user.is_staff %}
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <h4 class="text-success mb-3">
+                        <i class="fas fa-user-graduate"></i> Student Portal
+                    </h4>
+                    <p class="text-muted">Access educational content, track progress, and learn about pharmaceutical sciences</p>
+                    <a href="{% url 'students:dashboard' %}" class="btn btn-success">
+                        <i class="fas fa-arrow-right"></i> Enter Student Portal
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <h4 class="text-success mb-3">
+                        <i class="fas fa-industry"></i> Industry Portal
+                    </h4>
+                    <p class="text-muted">Access industry tools, compliance tracking, and professional resources</p>
+                    <a href="{% url 'industry:dashboard' %}" class="btn btn-success">
+                        <i class="fas fa-arrow-right"></i> Enter Industry Portal
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+// Welcome text reveal animation
+document.addEventListener('DOMContentLoaded', function() {
+    const welcomeTextElement = document.querySelector('.welcome-text-reveal');
+    const text = 'Welcome to AI MediCare Pharmacy';
+    
+    function revealWelcomeText() {
+        // Clear previous text
+        welcomeTextElement.innerHTML = '';
+        
+        // Split text into letters
+        const letters = text.split('');
+        
+        // Create span for each letter
+        letters.forEach((letter, index) => {
+            const span = document.createElement('span');
+            span.className = letter === ' ' ? 'letter space' : 'letter';
+            span.textContent = letter === ' ' ? '\u00A0' : letter;
+            span.style.animationDelay = `${index * 0.05}s`;
+            welcomeTextElement.appendChild(span);
+        });
+    }
+    
+    // Initial reveal
+    revealWelcomeText();
+    
+    // Re-animate every 6 seconds for continuous effect
+    setInterval(revealWelcomeText, 6000);
+});
+</script>
+
+{% endblock %}

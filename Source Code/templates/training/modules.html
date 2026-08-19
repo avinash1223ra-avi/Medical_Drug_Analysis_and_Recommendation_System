@@ -1,0 +1,333 @@
+{% extends 'base.html' %}
+
+{% block title %}Health Education - Training Modules{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Hero Section -->
+    <div class="text-center mb-5 fade-in-up">
+        <h1 class="display-4 text-success mb-3">
+            <i class="fas fa-graduation-cap"></i> Health Education Center
+        </h1>
+        <p class="lead text-muted">Comprehensive pharmaceutical training modules for students and professionals</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-5 g-4">
+        <div class="col-md-3 fade-in-left">
+            <div class="card stat-card border-success shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-book fa-3x text-success mb-3"></i>
+                    <h3 class="mb-0">{{ modules.count }}</h3>
+                    <p class="text-muted mb-0">Total Modules</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 fade-in-up">
+            <div class="card stat-card border-info shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-3x text-info mb-3"></i>
+                    <h3 class="mb-0">{{ user_progress|length }}</h3>
+                    <p class="text-muted mb-0">In Progress</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 fade-in-up">
+            <div class="card stat-card border-warning shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-certificate fa-3x text-warning mb-3"></i>
+                    <h3 class="mb-0">0</h3>
+                    <p class="text-muted mb-0">Certificates</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 fade-in-right">
+            <div class="card stat-card border-danger shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-trophy fa-3x text-danger mb-3"></i>
+                    <h3 class="mb-0">0</h3>
+                    <p class="text-muted mb-0">Points Earned</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="card shadow-lg mb-5 border-0">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fas fa-filter"></i> Filter Modules</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fas fa-tag"></i> Module Type</label>
+                    <select class="form-select" name="type">
+                        <option value="">All Types</option>
+                        <option value="basic" {% if module_type == 'basic' %}selected{% endif %}>Basic Drug Knowledge</option>
+                        <option value="advanced" {% if module_type == 'advanced' %}selected{% endif %}>Advanced Pharmacology</option>
+                        <option value="safety" {% if module_type == 'safety' %}selected{% endif %}>Drug Safety</option>
+                        <option value="regulatory" {% if module_type == 'regulatory' %}selected{% endif %}>Regulatory Compliance</option>
+                        <option value="analysis" {% if module_type == 'analysis' %}selected{% endif %}>Drug Analysis</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fas fa-signal"></i> Difficulty Level</label>
+                    <select class="form-select" name="difficulty">
+                        <option value="">All Levels</option>
+                        <option value="1" {% if difficulty == '1' %}selected{% endif %}>⭐ Beginner</option>
+                        <option value="2" {% if difficulty == '2' %}selected{% endif %}>⭐⭐ Easy</option>
+                        <option value="3" {% if difficulty == '3' %}selected{% endif %}>⭐⭐⭐ Intermediate</option>
+                        <option value="4" {% if difficulty == '4' %}selected{% endif %}>⭐⭐⭐⭐ Advanced</option>
+                        <option value="5" {% if difficulty == '5' %}selected{% endif %}>⭐⭐⭐⭐⭐ Expert</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-search"></i> Apply Filters
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Training Modules Grid -->
+    <div class="row g-4">
+        {% for module in modules %}
+            <div class="col-md-6 col-lg-4 fade-in-up">
+                <div class="card module-card h-100 shadow-sm border-0">
+                    <div class="card-header" style="background: linear-gradient(135deg, var(--primary-green), var(--secondary-green)); color: white;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="fas fa-book-open"></i> {{ module.title|truncatewords:5 }}
+                            </h5>
+                            <span class="badge bg-light text-dark">{{ module.get_module_type_display }}</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text text-muted">{{ module.description|truncatewords:20 }}</p>
+                        
+                        <div class="module-info mb-3">
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <div class="info-badge">
+                                        <i class="fas fa-clock text-info"></i>
+                                        <span>{{ module.estimated_duration }} min</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="info-badge">
+                                        <i class="fas fa-signal text-warning"></i>
+                                        <span>Level {{ module.difficulty_level }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="info-badge">
+                                        <i class="fas fa-book text-success"></i>
+                                        <span>{{ module.lessons.count }} Lessons</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="info-badge">
+                                        <i class="fas fa-question-circle text-danger"></i>
+                                        <span>{{ module.quizzes.count }} Quizzes</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        {% if user.is_authenticated %}
+                            {% for progress_item in user_progress %}
+                                {% if progress_item.module.id == module.id %}
+                                    <div class="progress-section mb-3">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <small class="text-muted">
+                                                <i class="fas fa-chart-line"></i> Your Progress
+                                            </small>
+                                            <small class="fw-bold text-success">{{ progress_item.progress_percentage|floatformat:0 }}%</small>
+                                        </div>
+                                        <div class="progress" style="height: 10px; border-radius: 10px;">
+                                            <div class="progress-bar bg-success progress-bar-striped progress-bar-animated" 
+                                                 role="progressbar" 
+                                                 style="width: {{ progress_item.progress_percentage }}%"
+                                                 aria-valuenow="{{ progress_item.progress_percentage }}" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                        {% if progress_item.is_completed %}
+                                            <div class="mt-2">
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check-circle"></i> Completed
+                                                </span>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-light">
+                        <div class="d-grid gap-2">
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'training:module_detail' module.id %}" class="btn btn-outline-success">
+                                    <i class="fas fa-eye"></i> View Details
+                                </a>
+                                <a href="{% url 'training:start_module' module.id %}" class="btn btn-success">
+                                    <i class="fas fa-play-circle"></i> Start Learning
+                                </a>
+                            {% else %}
+                                <a href="{% url 'drugs:login' %}" class="btn btn-success">
+                                    <i class="fas fa-sign-in-alt"></i> Login to Start
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info text-center shadow-sm">
+                    <i class="fas fa-info-circle fa-3x mb-3"></i>
+                    <h4>No Training Modules Found</h4>
+                    <p class="mb-0">No modules match your current filter criteria. Try adjusting your filters.</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Call to Action -->
+    {% if user.is_authenticated %}
+        <div class="card bg-light border-success shadow-lg mt-5">
+            <div class="card-body text-center py-5">
+                <h3 class="text-success mb-3">
+                    <i class="fas fa-chart-line"></i> Track Your Progress
+                </h3>
+                <p class="lead text-muted mb-4">View your learning journey and earned certificates</p>
+                <div class="row justify-content-center">
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'training:progress' %}" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-chart-bar"></i> My Progress
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'training:certificates' %}" class="btn btn-warning btn-lg w-100">
+                            <i class="fas fa-certificate"></i> Certificates
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="card bg-light border-success shadow-lg mt-5">
+            <div class="card-body text-center py-5">
+                <h3 class="text-success mb-3">
+                    <i class="fas fa-user-graduate"></i> Start Your Learning Journey
+                </h3>
+                <p class="lead text-muted mb-4">Sign up now to access all training modules and earn certificates</p>
+                <div class="row justify-content-center">
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'drugs:signup' %}" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-user-plus"></i> Sign Up
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'drugs:login' %}" class="btn btn-outline-success btn-lg w-100">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.stat-card {
+    transition: all 0.3s ease;
+    border-radius: 15px;
+}
+
+.stat-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 10px 30px rgba(0, 166, 81, 0.3) !important;
+}
+
+.module-card {
+    transition: all 0.3s ease;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.module-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 30px rgba(0, 166, 81, 0.3) !important;
+}
+
+.info-badge {
+    background: linear-gradient(135deg, #f8f9fa, white);
+    padding: 8px 12px;
+    border-radius: 10px;
+    border-left: 3px solid var(--primary-green);
+    font-size: 0.85rem;
+}
+
+.info-badge i {
+    margin-right: 5px;
+}
+
+.progress-section {
+    background: linear-gradient(135deg, var(--light-green), white);
+    padding: 15px;
+    border-radius: 10px;
+    border: 2px solid var(--primary-green);
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.fade-in-left {
+    animation: fadeInLeft 0.6s ease-out;
+}
+
+.fade-in-right {
+    animation: fadeInRight 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+</style>
+
+{% endblock %}

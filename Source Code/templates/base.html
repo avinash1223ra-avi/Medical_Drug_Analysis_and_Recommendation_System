@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI MediCare Pharmacy - Your AI Health Partner{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-green: #00a651;
+            --secondary-green: #28a745;
+            --dark-green: #155724;
+            --light-green: #d4edda;
+            --accent-orange: #fd7e14;
+            --warning-yellow: #ffc107;
+            --danger-red: #dc3545;
+            --info-blue: #17a2b8;
+            --purple-accent: #6f42c1;
+            --dark-blue: #343a40;
+            --light-gray: #f8f9fa;
+            --gradient-primary: linear-gradient(135deg, #00a651, #28a745);
+            --gradient-secondary: linear-gradient(135deg, #fd7e14, #ffc107);
+            --gradient-info: linear-gradient(135deg, #17a2b8, #6f42c1);
+            --gradient-danger: linear-gradient(135deg, #dc3545, #e74c3c);
+            --shadow-soft: 0 4px 20px rgba(0, 166, 81, 0.15);
+            --shadow-medium: 0 8px 30px rgba(0, 166, 81, 0.25);
+            --shadow-strong: 0 12px 40px rgba(0, 166, 81, 0.35);
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar {
+            background: var(--gradient-primary);
+            box-shadow: var(--shadow-medium);
+            backdrop-filter: blur(10px);
+            padding-top: 6px;
+            padding-bottom: 6px;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: white !important;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .brand-text-reveal {
+            display: inline-block;
+            min-width: 160px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .brand-text-reveal .letter {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(-20px);
+            animation: revealLetter 0.5s forwards;
+        }
+        
+        @keyframes revealLetter {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .brand-text-reveal .letter.space {
+            width: 0.3em;
+        }
+        
+        .navbar-nav .nav-link {
+            color: white !important;
+            font-weight: 500;
+            margin: 0 8px;
+            transition: color 0.3s;
+            padding: 8px 14px !important;
+            font-size: 0.75rem;
+            display: inline-flex !important;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+            text-align: center;
+            min-width: 62px;
+        }
+        
+        .navbar-nav .nav-link i {
+            font-size: 1.2rem;
+            display: block;
+            margin-bottom: 0;
+        }
+        
+        .navbar-nav .nav-link span {
+            display: block;
+            font-size: 0.75rem;
+            line-height: 1.3;
+        }
+        
+        /* Keep user profile link horizontal (not vertical) */
+        .user-profile-link {
+            flex-direction: row !important;
+            min-width: auto !important;
+            gap: 8px !important;
+        }
+        
+        .user-profile-link i {
+            font-size: 1.2rem !important;
+            margin-bottom: 0 !important;
+        }
+        
+        .user-profile-link span {
+            display: inline !important;
+        }
+        
+        .navbar-nav .nav-link:hover {
+            color: var(--accent-orange) !important;
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+        
+        .search-container {
+            background: white;
+            border-radius: 25px;
+            padding: 8px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+        
+        .search-input {
+            border: none;
+            outline: none;
+            font-size: 16px;
+            width: 100%;
+        }
+        
+        .search-btn {
+            background: var(--primary-green);
+            border: none;
+            border-radius: 20px;
+            padding: 8px 20px;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--light-green), white);
+            padding: 40px 0;
+            margin-bottom: 30px;
+        }
+        
+        .category-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+        
+        .category-card:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: var(--shadow-strong);
+            border-color: var(--primary-green);
+        }
+        
+        .category-icon {
+            font-size: 3rem;
+            color: var(--primary-green);
+            margin-bottom: 15px;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            border: 2px solid transparent;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-strong);
+            border-color: var(--primary-green);
+        }
+        
+        .product-image {
+            height: 200px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .product-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+        }
+        
+        .product-info {
+            padding: 20px;
+        }
+        
+        .product-name {
+            font-weight: bold;
+            color: var(--dark-green);
+            margin-bottom: 10px;
+        }
+        
+        .product-price {
+            color: var(--secondary-orange);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .btn-primary {
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-soft);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+            background: var(--gradient-primary);
+        }
+        
+        .btn-success {
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-soft);
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+            background: var(--gradient-primary);
+        }
+        
+        .btn-warning {
+            background: var(--gradient-secondary);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-soft);
+        }
+        
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+            background: var(--gradient-secondary);
+        }
+        
+        .btn-info {
+            background: var(--gradient-info);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-soft);
+        }
+        
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+            background: var(--gradient-info);
+        }
+        
+        .section-title {
+            color: var(--dark-green);
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 3px;
+            background: var(--secondary-orange);
+        }
+        
+        .footer {
+            background: var(--dark-green);
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 50px;
+        }
+        
+        .footer h5 {
+            color: var(--secondary-orange);
+            margin-bottom: 20px;
+        }
+        
+        .footer a {
+            color: #ccc;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer a:hover {
+            color: white;
+        }
+        
+        .btn-primary {
+            background: var(--primary-green);
+            border-color: var(--primary-green);
+        }
+        
+        .btn-primary:hover {
+            background: var(--dark-green);
+            border-color: var(--dark-green);
+        }
+        
+        .alert-success {
+            background: var(--light-green);
+            border-color: var(--primary-green);
+            color: var(--dark-green);
+        }
+        
+        .badge {
+            background: var(--secondary-orange);
+        }
+        
+        .pills-icon {
+            font-size: 2rem;
+            color: var(--primary-green);
+        }
+        
+        /* Enhanced User Dropdown Styles */
+        .user-profile-link {
+            display: flex !important;
+            align-items: center;
+            padding: 4px 8px !important;
+            background: rgba(255, 255, 255, 0.1) !important;
+            border-radius: 16px !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            transition: all 0.3s ease !important;
+            margin-left: 4px !important;
+            min-width: auto !important;
+        }
+        
+        .user-profile-link:hover {
+            background: rgba(255, 255, 255, 0.2) !important;
+            border-color: rgba(255, 255, 255, 0.4) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
+        }
+        
+        .user-avatar {
+            margin-right: 5px;
+        }
+        
+        .user-avatar i {
+            font-size: 1rem;
+            color: white;
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-right: 4px;
+        }
+        
+        .user-name {
+            color: white !important;
+            font-weight: 600;
+            font-size: 0.72rem;
+            line-height: 1.1;
+        }
+        
+        .user-role {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-size: 0.62rem;
+            line-height: 1;
+        }
+        
+        .dropdown-arrow {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.7rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .user-profile-link[aria-expanded="true"] .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+        
+        .user-dropdown {
+            min-width: 280px !important;
+            border: none !important;
+            border-radius: 15px !important;
+            box-shadow: var(--shadow-strong) !important;
+            padding: 0 !important;
+            margin-top: 10px !important;
+            background: white !important;
+        }
+        
+        .user-dropdown .dropdown-header {
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+            color: white;
+            padding: 20px;
+            border-radius: 15px 15px 0 0;
+            margin: 0;
+        }
+        
+        .user-profile-header {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-profile-header i {
+            margin-right: 15px;
+            color: white !important;
+        }
+        
+        .user-details h6 {
+            color: white !important;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .user-details small {
+            color: rgba(255, 255, 255, 0.9) !important;
+        }
+        
+        .user-dropdown .dropdown-item {
+            padding: 12px 20px !important;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            border: none !important;
+        }
+        
+        .user-dropdown .dropdown-item i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .user-dropdown .dropdown-item:hover {
+            background: var(--light-green) !important;
+            color: var(--dark-green) !important;
+            transform: translateX(5px);
+        }
+        
+        .logout-link:hover {
+            background: rgba(220, 53, 69, 0.1) !important;
+            color: var(--danger-red) !important;
+        }
+        
+        .user-dropdown .dropdown-divider {
+            margin: 8px 0 !important;
+            border-color: #e9ecef !important;
+        }
+        
+        /* Star Rating Styles */
+        .star-rating-small {
+            display: inline-flex;
+            gap: 2px;
+        }
+        
+        .star-rating-small i {
+            font-size: 0.8rem;
+            color: #ffd700;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .user-rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .star-rating {
+            display: flex;
+            gap: 5px;
+            margin: 10px 0;
+        }
+        
+        .star-rating i {
+            font-size: 2rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .star-rating i:hover {
+            transform: scale(1.1);
+        }
+        
+        .star-rating i.active {
+            color: #ffd700;
+            text-shadow: 0 2px 4px rgba(255, 215, 0, 0.3);
+        }
+        
+        .star-rating i.hover {
+            color: #ffd700;
+            transform: scale(1.05);
+        }
+        
+        .rating-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+        
+        .rating-modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--shadow-strong);
+            text-align: center;
+            animation: modalSlideIn 0.3s ease;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .rating-section {
+            background: linear-gradient(135deg, var(--light-green), white);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 2px solid var(--primary-green);
+        }
+        
+        .rating-title {
+            color: var(--dark-green);
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .rating-description {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        
+        .rating-feedback {
+            margin-top: 20px;
+        }
+        
+        .rating-feedback textarea {
+            width: 100%;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 15px;
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .rating-feedback textarea:focus {
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 0.2rem rgba(0, 166, 81, 0.25);
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .user-profile-link {
+                padding: 4px 8px !important;
+                margin-left: 3px !important;
+            }
+            
+            .user-name {
+                font-size: 0.7rem;
+            }
+            
+            .user-role {
+                font-size: 0.6rem;
+            }
+            
+            .user-avatar i {
+                font-size: 1rem;
+            }
+            
+            .user-dropdown {
+                min-width: 250px !important;
+            }
+            
+            .star-rating i {
+                font-size: 1.5rem;
+            }
+            
+            .rating-modal-content {
+                margin: 20% auto;
+                padding: 20px;
+            }
+        }
+        
+        /* Fix dropdown appearing behind other elements */
+        .navbar {
+            overflow: visible !important;
+            z-index: 1020 !important;
+        }
+        
+        .navbar-nav {
+            z-index: 1021 !important;
+        }
+        
+        .dropdown-menu {
+            position: absolute !important;
+            z-index: 9999 !important; /* very high z-index */
+        }
+        
+        .user-dropdown {
+            z-index: 9999 !important; /* very high z-index for user dropdown */
+            position: absolute !important;
+        }
+        
+        /* Ensure dropdown container has proper z-index */
+        .nav-item.dropdown {
+            z-index: 9999 !important;
+        }
+        
+        /* Fix any potential conflicts with Bootstrap */
+        .dropdown-menu.show {
+            z-index: 9999 !important;
+        }
+        
+        /* Additional fixes for dropdown visibility */
+        .navbar-collapse {
+            z-index: 1022 !important;
+        }
+        
+        .navbar-toggler {
+            z-index: 1023 !important;
+        }
+        
+        /* Ensure dropdown is always visible */
+        .dropdown-toggle[aria-expanded="true"] + .dropdown-menu {
+            display: block !important;
+            z-index: 9999 !important;
+        }
+        
+        /* Fix for mobile dropdown */
+        @media (max-width: 991.98px) {
+            .navbar-collapse {
+                background: rgba(0, 166, 81, 0.95);
+                backdrop-filter: blur(10px);
+                border-radius: 15px;
+                margin-top: 10px;
+                padding: 15px;
+                z-index: 1022 !important;
+            }
+            
+            .dropdown-menu {
+                position: static !important;
+                float: none !important;
+                width: auto !important;
+                margin-top: 0 !important;
+                background-color: rgba(255, 255, 255, 0.95) !important;
+                border: 1px solid rgba(0, 0, 0, 0.15) !important;
+                box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175) !important;
+                z-index: 1023 !important;
+            }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+    
+    <script>
+        // Text reveal animation for navbar brand
+        document.addEventListener('DOMContentLoaded', function() {
+            const brandTextElement = document.querySelector('.brand-text-reveal');
+            const texts = [
+                'AI MediCare Pharmacy',
+                'Your AI Health Partner',
+                'Smart Drug Analysis',
+                'Health Education Hub'
+            ];
+            let currentTextIndex = 0;
+            
+            function revealText(text) {
+                // Clear previous text
+                brandTextElement.innerHTML = '';
+                
+                // Split text into letters
+                const letters = text.split('');
+                
+                // Create span for each letter
+                letters.forEach((letter, index) => {
+                    const span = document.createElement('span');
+                    span.className = letter === ' ' ? 'letter space' : 'letter';
+                    span.textContent = letter === ' ' ? '\u00A0' : letter;
+                    span.style.animationDelay = `${index * 0.05}s`;
+                    brandTextElement.appendChild(span);
+                });
+            }
+            
+            function rotateText() {
+                revealText(texts[currentTextIndex]);
+                currentTextIndex = (currentTextIndex + 1) % texts.length;
+            }
+            
+            // Initial reveal
+            rotateText();
+            
+            // Rotate text every 4 seconds (3s display + 1s for animation)
+            setInterval(rotateText, 4000);
+        });
+    </script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'drugs:drug_list' %}">
+                <i class="fas fa-pills"></i> 
+                <span class="brand-text-reveal"></span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'drugs:drug_list' %}">
+                            <i class="fas fa-home"></i>
+                            <span>Home</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'drugs:drug_search' %}">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Browse<br>Medicines</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'drugs:drug_analysis_system' %}">
+                            <i class="fas fa-microscope"></i>
+                            <span>Drug<br>Analysis</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'training:modules' %}">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>Health<br>Education</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'drugs:consult_doctor' %}">
+                            <i class="fas fa-stethoscope"></i>
+                            <span>Consult<br>Doctor</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'drugs:lab_tests' %}">
+                            <i class="fas fa-flask"></i>
+                            <span>Lab<br>Tests</span>
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                        {% if not user.is_staff %}
+                            <!-- Only show student/industry portals for non-admin users -->
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'students:dashboard' %}">
+                                    <i class="fas fa-user-graduate"></i>
+                                    <span>Student<br>Portal</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'industry:dashboard' %}">
+                                    <i class="fas fa-industry"></i>
+                                    <span>Industry<br>Portal</span>
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <!-- Cart Icon -->
+                    <li class="nav-item cart-nav-item">
+                        <a class="nav-link" href="#" title="My Cart" onclick="showCartSummary(event)">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Cart</span>
+                            <span class="cart-badge" id="cartCountBadge">0</span>
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                        {% if user.is_staff %}
+                            <!-- Admin Panel Button - replaces user profile for admins -->
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'admin_panel:dashboard' %}">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <span>Admin<br>Panel</span>
+                                </a>
+                            </li>
+                            <!-- Admin Profile Dropdown -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle user-profile-link" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <div class="user-avatar">
+                                        <i class="fas fa-user-shield"></i>
+                                    </div>
+                                    <div class="user-info">
+                                        <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
+                                        <small class="user-role">Admin</small>
+                                    </div>
+                                    <i class="fas fa-chevron-down dropdown-arrow"></i>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end user-dropdown">
+                                    <li class="dropdown-header">
+                                        <div class="user-profile-header">
+                                            <i class="fas fa-user-shield fa-2x text-danger"></i>
+                                            <div class="user-details">
+                                                <h6 class="mb-0">{{ user.get_full_name|default:user.username }}</h6>
+                                                <small class="text-muted">{{ user.email }}</small>
+                                                <div class="admin-badge mt-2">
+                                                    <span class="badge bg-danger">Super Admin</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'admin_panel:dashboard' %}">
+                                            <i class="fas fa-tachometer-alt text-danger"></i> Admin Dashboard
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'admin_panel:profile' %}">
+                                            <i class="fas fa-user-cog text-primary"></i> Admin Profile
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'admin_panel:settings' %}">
+                                            <i class="fas fa-cog text-info"></i> Admin Settings
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="/admin/" target="_blank">
+                                            <i class="fas fa-cogs text-warning"></i> Django Admin
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item logout-link" href="{% url 'drugs:logout' %}">
+                                            <i class="fas fa-sign-out-alt text-danger"></i> Logout
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        {% else %}
+                            <!-- Normal User Profile Dropdown -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle user-profile-link" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <div class="user-avatar">
+                                        <i class="fas fa-user-circle"></i>
+                                    </div>
+                                    <div class="user-info">
+                                        <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
+                                        <small class="user-role">User</small>
+                                    </div>
+                                    <i class="fas fa-chevron-down dropdown-arrow"></i>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end user-dropdown">
+                                    <li class="dropdown-header">
+                                        <div class="user-profile-header">
+                                            <i class="fas fa-user-circle fa-2x text-success"></i>
+                                            <div class="user-details">
+                                                <h6 class="mb-0">{{ user.get_full_name|default:user.username }}</h6>
+                                                <small class="text-muted">{{ user.email }}</small>
+                                                <div class="user-rating mt-2">
+                                                    <div class="star-rating-small">
+                                                        <i class="fas fa-star"></i>
+                                                        <i class="fas fa-star"></i>
+                                                        <i class="fas fa-star"></i>
+                                                        <i class="fas fa-star"></i>
+                                                        <i class="far fa-star"></i>
+                                                    </div>
+                                                    <small class="text-light">4.0/5.0</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    {% if not user.is_staff %}
+                                        <li>
+                                            <a class="dropdown-item" href="{% url 'students:profile' %}">
+                                                <i class="fas fa-user text-primary"></i> Profile
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" href="{% url 'training:progress' %}">
+                                                <i class="fas fa-chart-line text-info"></i> Progress
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" href="{% url 'students:dashboard' %}">
+                                                <i class="fas fa-tachometer-alt text-warning"></i> Dashboard
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                    <li>
+                                        <a class="dropdown-item" href="#" onclick="showRatingModal()">
+                                            <i class="fas fa-star text-warning"></i> Rate Experience
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item logout-link" href="{% url 'drugs:logout' %}">
+                                            <i class="fas fa-sign-out-alt text-danger"></i> Logout
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        {% endif %}
+                    {% else %}
+                        <!-- Non-authenticated users see login/signup buttons -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'drugs:login' %}">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'drugs:signup' %}">
+                                <i class="fas fa-user-plus"></i> Sign Up
+                            </a>
+                        </li>
+                        <!-- Admin Login Button for non-authenticated users -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'admin_panel:login' %}">
+                                <i class="fas fa-shield-alt"></i> Admin Login
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="container mt-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <h5>AI MediCare Pharmacy</h5>
+                    <p>Your trusted AI-powered health partner for medicines, lab tests, and health education.</p>
+                    <div class="mt-3">
+                        <a href="#" class="me-3"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="me-3"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="me-3"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" class="me-3"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <h5>Services</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{% url 'drugs:drug_list' %}">Buy Medicines</a></li>
+                        <li><a href="{% url 'drugs:lab_tests' %}">Lab Tests</a></li>
+                        <li><a href="{% url 'drugs:consult_doctor' %}">Consult Doctor</a></li>
+                        <li><a href="{% url 'training:modules' %}">Health Education</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Health Conditions</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#">Cold & Flu</a></li>
+                        <li><a href="#">Pain Relief</a></li>
+                        <li><a href="#">Diabetes Care</a></li>
+                        <li><a href="#">Heart Care</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Support</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{% url 'drugs:help' %}">Help Center</a></li>
+                        <li><a href="{% url 'drugs:contact' %}">Contact Us</a></li>
+                        <li><a href="{% url 'drugs:help' %}">Track Order</a></li>
+                        <li><a href="{% url 'drugs:help' %}">FAQ</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr style="border-color: #555;">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <p>&copy; 2024 AI MediCare Pharmacy. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- WhatsApp Float Button -->
+    <style>
+        .whatsapp-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .whatsapp-popup {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            padding: 16px 18px;
+            width: 270px;
+            display: none;
+            animation: popupSlideIn 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+
+        .whatsapp-popup.show {
+            display: block;
+        }
+
+        @keyframes popupSlideIn {
+            from { opacity: 0; transform: translateY(15px) scale(0.95); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .whatsapp-popup-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .whatsapp-popup-header .wa-avatar {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #25d366, #128c7e);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .whatsapp-popup-header .wa-avatar i {
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .whatsapp-popup-header .wa-info h6 {
+            margin: 0;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #111;
+        }
+
+        .whatsapp-popup-header .wa-info small {
+            color: #25d366;
+            font-size: 0.72rem;
+            font-weight: 500;
+        }
+
+        .whatsapp-popup-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: #aaa;
+            font-size: 1rem;
+            cursor: pointer;
+            line-height: 1;
+            padding: 0;
+            transition: color 0.2s;
+        }
+
+        .whatsapp-popup-close:hover {
+            color: #333;
+        }
+
+        .whatsapp-popup-body p {
+            font-size: 0.82rem;
+            color: #555;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .whatsapp-chat-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #25d366, #128c7e);
+            color: white !important;
+            text-decoration: none !important;
+            border-radius: 25px;
+            padding: 10px 18px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+        }
+
+        .whatsapp-chat-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.5);
+        }
+
+        .whatsapp-fab {
+            width: 58px;
+            height: 58px;
+            background: linear-gradient(135deg, #25d366, #128c7e);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.5);
+            transition: all 0.3s ease;
+            border: none;
+            position: relative;
+        }
+
+        .whatsapp-fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(37, 211, 102, 0.6);
+        }
+
+        .whatsapp-fab i {
+            color: white;
+            font-size: 1.7rem;
+        }
+
+        /* Pulse ring animation */
+        .whatsapp-fab::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(37, 211, 102, 0.4);
+            animation: waPulse 2s infinite;
+        }
+
+        @keyframes waPulse {
+            0%   { transform: scale(1);   opacity: 0.8; }
+            70%  { transform: scale(1.5); opacity: 0; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        @media (max-width: 576px) {
+            .whatsapp-float {
+                bottom: 20px;
+                right: 16px;
+            }
+            .whatsapp-popup {
+                width: 240px;
+            }
+        }
+    </style>
+
+    <div class="whatsapp-float">
+        <div class="whatsapp-popup" id="waPopup">
+            <div class="whatsapp-popup-header">
+                <div class="wa-avatar">
+                    <i class="fab fa-whatsapp"></i>
+                </div>
+                <div class="wa-info">
+                    <h6>AI MediCare Support</h6>
+                    <small>&#x25cf; Online</small>
+                </div>
+                <button class="whatsapp-popup-close" onclick="closeWaPopup()" title="Close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="whatsapp-popup-body">
+                <p>Hi there! 👋 Need help with medicines, prescriptions, or health queries? Chat with us directly.</p>
+                <a href="https://wa.me/919515222383?text=Hello%20AI%20MediCare%20Pharmacy%2C%20I%20need%20assistance." 
+                   target="_blank" 
+                   class="whatsapp-chat-btn">
+                    <i class="fab fa-whatsapp"></i> Start Chat
+                </a>
+            </div>
+        </div>
+
+        <button class="whatsapp-fab" onclick="toggleWaPopup()" title="Chat on WhatsApp">
+            <i class="fab fa-whatsapp"></i>
+        </button>
+    </div>
+
+    <script>
+        // Auto-open popup after 3 seconds on first visit
+        setTimeout(function() {
+            const popup = document.getElementById('waPopup');
+            if (!sessionStorage.getItem('waClosed')) {
+                popup.classList.add('show');
+            }
+        }, 3000);
+
+        function toggleWaPopup() {
+            const popup = document.getElementById('waPopup');
+            popup.classList.toggle('show');
+        }
+
+        function closeWaPopup() {
+            document.getElementById('waPopup').classList.remove('show');
+            sessionStorage.setItem('waClosed', '1');
+        }
+    </script>
+    
+    <!-- Rating Modal -->
+    <div id="ratingModal" class="rating-modal">
+        <div class="rating-modal-content">
+            <h4 class="rating-title">
+                <i class="fas fa-star text-warning"></i> Rate Your Experience
+            </h4>
+            <p class="rating-description">
+                How would you rate your experience with AI MediCare Pharmacy?
+            </p>
+            
+            <div class="star-rating" id="modalRating">
+                <i class="far fa-star" data-index="1"></i>
+                <i class="far fa-star" data-index="2"></i>
+                <i class="far fa-star" data-index="3"></i>
+                <i class="far fa-star" data-index="4"></i>
+                <i class="far fa-star" data-index="5"></i>
+            </div>
+            
+            <p id="ratingText" class="text-muted">Click on a star to rate</p>
+            
+            <div class="rating-feedback">
+                <textarea id="ratingFeedback" placeholder="Share your feedback (optional)..." class="form-control"></textarea>
+            </div>
+            
+            <div class="mt-4">
+                <button type="button" class="btn btn-success me-2" onclick="submitRating()">
+                    <i class="fas fa-check"></i> Submit Rating
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="closeRatingModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Toast Notification -->
+    <div id="cartToast" style="
+        position: fixed; top: 80px; right: 20px; z-index: 99999;
+        background: white; border-radius: 14px; padding: 14px 20px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.15); display: none;
+        min-width: 260px; border-left: 4px solid var(--primary-green);
+        animation: toastSlide 0.3s ease;
+    ">
+        <div class="d-flex align-items-center gap-3">
+            <i class="fas fa-check-circle text-success" style="font-size:1.4rem;"></i>
+            <div>
+                <div style="font-weight:700; font-size:0.9rem; color:#111;" id="cartToastTitle">Added to Cart!</div>
+                <div style="font-size:0.78rem; color:#666;" id="cartToastMsg"></div>
+            </div>
+            <button onclick="document.getElementById('cartToast').style.display='none'"
+                style="margin-left:auto; background:none; border:none; color:#aaa; font-size:1rem; cursor:pointer;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Cart Count Badge (navbar) -->
+    <style>
+        @keyframes toastSlide {
+            from { opacity:0; transform: translateX(30px); }
+            to   { opacity:1; transform: translateX(0); }
+        }
+        .cart-badge {
+            position: absolute;
+            top: -4px; right: -4px;
+            background: #fd7e14;
+            color: white;
+            font-size: 0.6rem;
+            font-weight: 700;
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            display: none;
+        }
+        .cart-nav-item { position: relative; }
+    </style>
+
+    <script>
+        // Simple in-page cart (session storage)
+        function getCart() {
+            return JSON.parse(sessionStorage.getItem('medCart') || '[]');
+        }
+
+        function saveCart(cart) {
+            sessionStorage.setItem('medCart', JSON.stringify(cart));
+            updateCartBadge(cart.length);
+        }
+
+        function addToCart(id, name, btn) {
+            const cart = getCart();
+            const existing = cart.find(i => i.id === id);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ id, name, price: 299, qty: 1 });
+            }
+            saveCart(cart);
+
+            // Button feedback
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i> Added!';
+            btn.disabled = true;
+            setTimeout(() => {
+                btn.innerHTML = original;
+                btn.disabled = false;
+            }, 1500);
+
+            // Show toast
+            const toast = document.getElementById('cartToast');
+            document.getElementById('cartToastMsg').textContent = name + ' — ₹299';
+            toast.style.display = 'block';
+            clearTimeout(window._cartToastTimer);
+            window._cartToastTimer = setTimeout(() => toast.style.display = 'none', 3000);
+        }
+
+        function updateCartBadge(count) {
+            let badge = document.getElementById('cartCountBadge');
+            if (!badge) return;
+            badge.textContent = count;
+            badge.style.display = count > 0 ? 'flex' : 'none';
+        }
+
+        // Init badge on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const cart = getCart();
+            updateCartBadge(cart.length);
+        });
+
+        function showCartSummary(e) {
+            e.preventDefault();
+            const cart = getCart();
+            if (cart.length === 0) {
+                alert('Your cart is empty. Add some medicines first!');
+                return;
+            }
+            const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+            const items = cart.map(i => `• ${i.name} x${i.qty} — ₹${i.price * i.qty}`).join('\n');
+            if (confirm(`Cart Summary:\n\n${items}\n\nTotal: ₹${total}\n\nProceed to checkout?`)) {
+                window.location.href = '/drugs/upload-prescription/';
+            }
+        }
+    </script>
+
+    <script>
+        // Rating Modal Functions
+        function showRatingModal() {
+            document.getElementById('ratingModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeRatingModal() {
+            document.getElementById('ratingModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            resetRating();
+        }
+        
+        function resetRating() {
+            const stars = document.querySelectorAll('#modalRating i');
+            const ratingText = document.getElementById('ratingText');
+            const feedback = document.getElementById('ratingFeedback');
+            
+            stars.forEach(star => {
+                star.classList.remove('active', 'hover');
+                star.classList.add('far');
+                star.classList.remove('fas');
+            });
+            
+            ratingText.textContent = 'Click on a star to rate';
+            feedback.value = '';
+        }
+        
+        function submitRating() {
+            const activeStars = document.querySelectorAll('#modalRating i.active');
+            const feedback = document.getElementById('ratingFeedback').value;
+            
+            if (activeStars.length === 0) {
+                alert('Please select a rating before submitting.');
+                return;
+            }
+            
+            const rating = activeStars.length;
+            const ratingText = document.getElementById('ratingText');
+            
+            // Show success message
+            ratingText.innerHTML = `<i class="fas fa-check-circle text-success"></i> Thank you! Your ${rating}-star rating has been submitted.`;
+            
+            // Update the dropdown rating display
+            updateDropdownRating(rating);
+            
+            // Simulate API call (replace with actual implementation)
+            setTimeout(() => {
+                closeRatingModal();
+                showSuccessMessage(`Rating submitted successfully! You rated us ${rating} stars.`);
+            }, 1500);
+        }
+        
+        function updateDropdownRating(rating) {
+            const dropdownStars = document.querySelectorAll('.star-rating-small i');
+            const ratingText = document.querySelector('.user-rating small');
+            
+            dropdownStars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('fas');
+                    star.classList.remove('far');
+                } else {
+                    star.classList.add('far');
+                    star.classList.remove('fas');
+                }
+            });
+            
+            ratingText.textContent = `${rating}.0/5.0`;
+        }
+        
+        function showSuccessMessage(message) {
+            // Create a temporary success message
+            const successDiv = document.createElement('div');
+            successDiv.className = 'alert alert-success position-fixed';
+            successDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            successDiv.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            
+            document.body.appendChild(successDiv);
+            
+            setTimeout(() => {
+                successDiv.remove();
+            }, 3000);
+        }
+        
+        // Star Rating Interactive Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const stars = document.querySelectorAll('#modalRating i');
+            const ratingText = document.getElementById('ratingText');
+            
+            stars.forEach((star, index) => {
+                star.addEventListener('click', () => {
+                    // Remove all active classes
+                    stars.forEach(s => {
+                        s.classList.remove('active', 'hover');
+                        s.classList.add('far');
+                        s.classList.remove('fas');
+                    });
+                    
+                    // Add active classes up to clicked star
+                    for (let i = 0; i <= index; i++) {
+                        stars[i].classList.add('active', 'fas');
+                        stars[i].classList.remove('far');
+                    }
+                    
+                    // Update rating text
+                    const rating = index + 1;
+                    const ratingMessages = [
+                        'Poor - We need to improve',
+                        'Fair - Room for improvement',
+                        'Good - Satisfactory experience',
+                        'Very Good - Great experience',
+                        'Excellent - Outstanding experience!'
+                    ];
+                    
+                    ratingText.innerHTML = `<strong>${rating} Star${rating > 1 ? 's' : ''}</strong> - ${ratingMessages[index]}`;
+                });
+                
+                star.addEventListener('mouseenter', () => {
+                    // Remove all hover classes
+                    stars.forEach(s => s.classList.remove('hover'));
+                    
+                    // Add hover classes up to hovered star
+                    for (let i = 0; i <= index; i++) {
+                        stars[i].classList.add('hover');
+                    }
+                });
+                
+                star.addEventListener('mouseleave', () => {
+                    // Remove all hover classes
+                    stars.forEach(s => s.classList.remove('hover'));
+                });
+            });
+            
+            // Close modal when clicking outside
+            document.getElementById('ratingModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeRatingModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Medicines - MediCare Pharmacy{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-4 fw-bold text-success mb-3">
+                    <i class="fas fa-shopping-cart"></i> Browse Medicines
+                </h1>
+                <p class="lead text-muted mb-4">
+                    Search and browse our comprehensive medicine database. Find the right medicine for your health needs.
+                </p>
+                
+                <!-- Search Bar -->
+                <div class="search-container">
+                    <form method="get" class="d-flex align-items-center">
+                        <i class="fas fa-search text-muted me-3"></i>
+                        <input type="text" class="search-input" name="search" 
+                               placeholder="Search for medicines, health products..." value="{{ search_query }}">
+                        <button type="submit" class="search-btn ms-3">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <i class="fas fa-pills" style="font-size: 8rem; color: var(--primary-green); opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="container mb-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Filter by Category</label>
+                            <select class="form-select" name="category">
+                                <option value="">All Categories</option>
+                                {% for category in categories %}
+                                    <option value="{{ category.id }}" 
+                                            {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ category.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Sort By</label>
+                            <select class="form-select" name="sort">
+                                <option value="name">Name A-Z</option>
+                                <option value="-name">Name Z-A</option>
+                                <option value="created_at">Newest First</option>
+                                <option value="-created_at">Oldest First</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-filter"></i> Apply Filters
+                            </button>
+                            <a href="{% url 'drugs:drug_search' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Clear Filters
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            {% if user.is_authenticated %}
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h5>Add New Medicine</h5>
+                        <p class="text-muted">Contribute to our medicine database</p>
+                        <a href="{% url 'drugs:add_drug' %}" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Add Medicine
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Products Section -->
+<div class="container">
+    <h2 class="section-title">Available Medicines</h2>
+    
+    {% if drugs %}
+        <div class="row">
+            {% for drug in drugs %}
+                <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                    <div class="product-card">
+                        <div class="product-image">
+                            <i class="fas fa-pills"></i>
+                        </div>
+                        <div class="product-info">
+                            <h5 class="product-name">{{ drug.name }}</h5>
+                            <p class="text-muted mb-2">
+                                <small>{{ drug.generic_name|default:"Generic" }}</small>
+                            </p>
+                            <p class="text-muted mb-2">
+                                <strong>Category:</strong> {{ drug.category.name }}
+                            </p>
+                            <p class="text-muted mb-2">
+                                <strong>Strength:</strong> {{ drug.strength|default:"N/A" }}
+                            </p>
+                            <p class="text-muted mb-3">
+                                <strong>Manufacturer:</strong> {{ drug.manufacturer|default:"N/A" }}
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <span class="product-price">₹299</span>
+                                    <small class="text-muted text-decoration-line-through ms-2">₹399</small>
+                                </div>
+                                <span class="badge bg-success">25% OFF</span>
+                            </div>
+                            <!-- Add to Cart + Buy Now -->
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-success btn-sm" onclick="addToCart({{ drug.id }}, '{{ drug.name|escapejs }}', this)">
+                                    <i class="fas fa-cart-plus"></i> Add to Cart
+                                </button>
+                                <a href="{% url 'drugs:upload_prescription' %}" class="btn btn-warning btn-sm text-dark fw-semibold">
+                                    <i class="fas fa-bolt"></i> Buy Now
+                                </a>
+                            </div>
+                            <div class="mt-2">
+                                <a href="{% url 'drugs:drug_detail' drug.id %}" class="btn btn-outline-primary btn-sm w-100">
+                                    <i class="fas fa-eye"></i> View Details
+                                </a>
+                            </div>
+                            {% if user.is_authenticated %}
+                                <div class="mt-2">
+                                    <a href="{% url 'drugs:add_analysis' drug.id %}" class="btn btn-outline-secondary btn-sm w-100">
+                                        <i class="fas fa-flask"></i> Add Analysis
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-search" style="font-size: 4rem; color: #ccc; margin-bottom: 20px;"></i>
+            <h4 class="text-muted">No medicines found</h4>
+            <p class="text-muted">Try adjusting your search criteria or browse by category</p>
+            <a href="{% url 'drugs:drug_search' %}" class="btn btn-primary">
+                <i class="fas fa-home"></i> View All Medicines
+            </a>
+        </div>
+    {% endif %}
+
+    <!-- Pagination -->
+    {% if drugs.has_other_pages %}
+        <nav aria-label="Medicine pagination" class="mt-5">
+            <ul class="pagination justify-content-center">
+                {% if drugs.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ drugs.previous_page_number }}">Previous</a>
+                    </li>
+                {% endif %}
+                
+                {% for num in drugs.paginator.page_range %}
+                    {% if drugs.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                    {% elif num > drugs.number|add:'-3' and num < drugs.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if drugs.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ drugs.next_page_number }}">Next</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

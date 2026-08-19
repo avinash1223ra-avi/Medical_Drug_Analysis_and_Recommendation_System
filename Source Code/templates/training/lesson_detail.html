@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ lesson.title }} - Lesson{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'drugs:drug_list' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'training:modules' %}">Training Modules</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'training:module_detail' lesson.module.id %}">{{ lesson.module.title }}</a></li>
+            <li class="breadcrumb-item active">{{ lesson.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Lesson Content -->
+        <div class="col-lg-9">
+            <div class="card shadow-lg border-0">
+                <div class="card-header" style="background: linear-gradient(135deg, var(--primary-green), var(--secondary-green)); color: white; padding: 25px;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-light text-dark mb-2">Lesson {{ lesson.order }}</span>
+                            <h2 class="mb-0">{{ lesson.title }}</h2>
+                        </div>
+                        <div>
+                            <i class="fas fa-book-reader fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="lesson-content">
+                        <div class="alert alert-info">
+                            <i class="fas fa-clock"></i> Estimated time: <strong>{{ lesson.duration_minutes }} minutes</strong>
+                        </div>
+                        
+                        <div class="content-text">
+                            {{ lesson.content|safe|linebreaks }}
+                        </div>
+
+                        {% if lesson.video_url %}
+                            <div class="video-section mt-4">
+                                <h4><i class="fas fa-video"></i> Video Lesson</h4>
+                                <div class="ratio ratio-16x9">
+                                    <iframe src="{{ lesson.video_url }}" allowfullscreen></iframe>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {% if lesson.resources %}
+                            <div class="resources-section mt-4">
+                                <h4><i class="fas fa-file-alt"></i> Additional Resources</h4>
+                                <div class="alert alert-secondary">
+                                    {{ lesson.resources|linebreaks }}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Navigation Buttons -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'training:module_detail' lesson.module.id %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Module
+                        </a>
+                        <a href="{% url 'training:complete_lesson' lesson.id %}" class="btn btn-success btn-lg">
+                            <i class="fas fa-check-circle"></i> Mark as Complete
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-3">
+            <div class="card shadow-sm border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-list"></i> Module Lessons</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for l in lesson.module.lessons.all %}
+                            <a href="{% url 'training:lesson_detail' l.id %}" 
+                               class="list-group-item list-group-item-action {% if l.id == lesson.id %}active{% endif %}">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>
+                                        <span class="badge bg-success me-2">{{ l.order }}</span>
+                                        {{ l.title|truncatewords:4 }}
+                                    </span>
+                                    {% if l.id == lesson.id %}
+                                        <i class="fas fa-arrow-right"></i>
+                                    {% endif %}
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            {% if progress %}
+                <div class="card shadow-sm mt-4">
+                    <div class="card-body text-center">
+                        <h6 class="text-muted">Module Progress</h6>
+                        <div class="progress mb-2" style="height: 20px;">
+                            <div class="progress-bar bg-success" style="width: {{ progress.progress_percentage }}%">
+                                {{ progress.progress_percentage|floatformat:0 }}%
+                            </div>
+                        </div>
+                        <small class="text-muted">Keep going!</small>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.content-text {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #333;
+}
+
+.content-text p {
+    margin-bottom: 1.5rem;
+}
+
+.lesson-content {
+    background: white;
+    border-radius: 10px;
+}
+
+.list-group-item.active {
+    background: var(--primary-green);
+    border-color: var(--primary-green);
+}
+</style>
+
+{% endblock %}
