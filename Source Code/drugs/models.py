@@ -67,6 +67,7 @@ class Drug(models.Model):
     side_effects = models.TextField(blank=True)
     interactions = models.TextField(blank=True, help_text="Drug interactions")
     storage_conditions = models.TextField(blank=True)
+    price = models.DecimalField(max_digits=8, decimal_places=2, default=299.00)
     created_by = models.ForeignKey(User, on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

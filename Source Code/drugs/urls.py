@@ -22,6 +22,9 @@ urlpatterns = [
     path('submit-health-question/', views.submit_health_question, name='submit_health_question'),
     path('help/', views.help_center, name='help'),
     path('contact/', views.contact_us, name='contact'),
+    # ML Symptom Checker
+    path('ml/', views.ml_dashboard, name='ml_dashboard'),
+    path('symptom-checker/', views.symptom_checker, name='symptom_checker'),
     # Prescription URLs
     path('upload-prescription/', views.upload_prescription, name='upload_prescription'),
     path('prescription/<int:prescription_id>/recommendations/', views.prescription_recommendations, name='prescription_recommendations'),
@@ -30,4 +33,9 @@ urlpatterns = [
     # Authentication URLs
     path('login/', auth_views.LoginView.as_view(template_name='registration/login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+    # Payment URLs
+    path('buy/<int:drug_id>/', views.create_order, name='create_order'),
+    path('payment-success/', views.payment_success, name='payment_success'),
+    path('cart/', views.cart_view, name='cart'),
+    path('cart/create-order/', views.cart_create_order, name='cart_create_order'),
 ]

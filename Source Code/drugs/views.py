@@ -23,10 +23,15 @@ from django.contrib.auth import login
 from django.contrib import messages
 from django.db.models import Q
 from django.core.paginator import Paginator
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.conf import settings
 from .models import Drug, DrugCategory, DrugAnalysis, DrugImage, Prescription
 from .forms import DrugForm, DrugAnalysisForm, CustomUserCreationForm, PrescriptionUploadForm
+from .ml_engine import tfidf_recommend, content_based_similar_drugs, predict_drug_category, combine_query
 from students.models import StudentProfile
 from industry.models import IndustryProfile
+import razorpay
 
 
 def drug_list(request):
@@ -172,29 +177,25 @@ def drug_analysis_system(request):
     # Perform analysis only if user provided a search query
     if search_query:
         if analysis_type == 'ingredient':
-            # SEARCH STRATEGY: Find drugs by their active ingredients or generic name
-            # This helps identify all formulations containing the same active ingredient
             drugs = drugs.filter(
                 Q(generic_name__icontains=search_query) |
                 Q(name__icontains=search_query)
             )
-            
-            # RECOMMENDATION ENGINE: Find similar drugs in the same category
-            # This provides alternatives from the same therapeutic class
+
             if drugs.exists():
                 main_drug = drugs.first()
-                # Get up to 5 similar drugs in the same category (excluding the searched drug)
-                similar_drugs = Drug.objects.filter(
-                    category=main_drug.category,
-                    is_active=True
-                ).exclude(id=main_drug.id)[:5]
-                
+                # ML: Content-Based Filtering for similar drugs
+                all_drugs = Drug.objects.filter(is_active=True).select_related('category')
+                ml_similar = content_based_similar_drugs(main_drug, all_drugs, top_n=5)
+                similar_drugs = [item['drug'] for item in ml_similar]
+
                 analysis_results = {
                     'main_drug': main_drug,
                     'similar_drugs': similar_drugs,
+                    'ml_similar': ml_similar,          # includes similarity %
                     'category': main_drug.category,
                     'therapeutic_class': main_drug.category.name,
-                    'analysis_type': 'Ingredient Analysis'
+                    'analysis_type': 'Ingredient Analysis (ML-Powered)'
                 }
                 
         elif analysis_type == 'therapeutic':
@@ -458,6 +459,58 @@ def contact_us(request):
         'description': 'We\'re here to help! Reach out to us anytime'
     }
     return render(request, 'drugs/contact.html', context)
+def ml_dashboard(request):
+    """ML algorithms overview dashboard."""
+    examples = [
+        'fever headache pain',
+        'diabetes blood sugar',
+        'infection bacteria',
+        'blood pressure heart',
+        'allergy itching rash',
+        'anxiety depression',
+    ]
+    context = {
+        'title': 'AI/ML Drug Intelligence',
+        'examples': examples,
+    }
+    return render(request, 'drugs/ml_dashboard.html', context)
+
+
+def symptom_checker(request):
+    predicted_categories = []
+    recommended_drugs = []
+    symptom_input = ""
+
+    symptom_input = request.POST.get('symptoms', '') or request.GET.get('symptoms', '')
+
+    if symptom_input:
+        # ML: Naive Bayes prediction
+        predicted_categories = predict_drug_category(symptom_input)
+
+        # Fetch top drugs from predicted categories
+        if predicted_categories:
+            top_category_name = predicted_categories[0]['category']
+            try:
+                from .models import DrugCategory
+                category = DrugCategory.objects.filter(
+                    name__icontains=top_category_name.split()[0]
+                ).first()
+                if category:
+                    recommended_drugs = Drug.objects.filter(
+                        category=category, is_active=True
+                    ).select_related('category')[:8]
+                else:
+                    recommended_drugs = Drug.objects.filter(is_active=True)[:8]
+            except Exception:
+                recommended_drugs = Drug.objects.filter(is_active=True)[:8]
+
+    context = {
+        'symptom_input': symptom_input,
+        'predicted_categories': predicted_categories,
+        'recommended_drugs': recommended_drugs,
+        'title': 'Symptom Checker - AI Drug Recommendation',
+    }
+    return render(request, 'drugs/symptom_checker.html', context)
 
 
 def submit_health_question(request):
@@ -594,24 +647,7 @@ Additional Information:
 
 
 def upload_prescription(request):
-    """
-    Handle prescription upload with AI-powered medicine recommendations
-    
-    This view allows users to upload prescriptions and receive intelligent
-    medicine recommendations based on the prescription content.
-    
-    WORKFLOW:
-    1. User uploads prescription image with patient details
-    2. System extracts medicine names (manual entry for now)
-    3. AI recommends available medicines from database
-    4. User can view recommendations and place order
-    
-    Args:
-        request: HTTP request (GET for form, POST for submission)
-        
-    Returns:
-        Prescription upload form (GET) or redirect to recommendations (POST)
-    """
+    """Handle prescription upload with ML-powered medicine recommendations."""
     if request.method == 'POST':
         form = PrescriptionUploadForm(request.POST, request.FILES)
         if form.is_valid():
@@ -636,92 +672,46 @@ def upload_prescription(request):
 
 def prescription_recommendations(request, prescription_id):
     """
-    Display AI-powered medicine recommendations for uploaded prescription
-    
-    This view analyzes the prescription and recommends medicines from the database
-    based on:
-    - Medicine names mentioned in prescription
-    - Medical conditions
-    - Patient age and gender
-    - Drug interactions and contraindications
-    
-    Args:
-        prescription_id: ID of the uploaded prescription
-        
-    Returns:
-        Recommendations page with suggested medicines
+    Display ML-powered medicine recommendations for an uploaded prescription.
+
+    Uses TF-IDF + Cosine Similarity to rank drugs by relevance to the
+    patient's medical conditions and extracted medicine names.
     """
     prescription = get_object_or_404(Prescription, id=prescription_id)
-    
-    # Generate recommendations based on prescription
-    recommendations = []
-    
-    # Extract medicine keywords from medical conditions
-    if prescription.medical_conditions:
-        conditions_lower = prescription.medical_conditions.lower()
-        
-        # Search for drugs based on medical conditions
-        condition_drugs = Drug.objects.filter(
-            Q(indication__icontains=prescription.medical_conditions) |
-            Q(description__icontains=prescription.medical_conditions),
-            is_active=True
-        )[:10]
-        
-        for drug in condition_drugs:
-            recommendations.append({
-                'drug': drug,
-                'reason': f'Recommended for: {drug.indication[:100]}...',
-                'match_type': 'condition'
-            })
-    
-    # If extracted medicines are provided, find similar drugs
-    if prescription.extracted_medicines:
-        medicine_names = prescription.extracted_medicines.split(',')
-        for medicine_name in medicine_names:
-            medicine_name = medicine_name.strip()
-            if medicine_name:
-                # Find exact or similar medicines
-                similar_drugs = Drug.objects.filter(
-                    Q(name__icontains=medicine_name) |
-                    Q(generic_name__icontains=medicine_name),
-                    is_active=True
-                )[:5]
-                
-                for drug in similar_drugs:
-                    recommendations.append({
-                        'drug': drug,
-                        'reason': f'Matches prescribed medicine: {medicine_name}',
-                        'match_type': 'exact'
-                    })
-    
-    # If no specific recommendations, show popular medicines by category
-    if not recommendations:
-        popular_drugs = Drug.objects.filter(is_active=True).order_by('?')[:12]
-        for drug in popular_drugs:
-            recommendations.append({
-                'drug': drug,
-                'reason': 'Popular medicine in our pharmacy',
-                'match_type': 'popular'
-            })
-    
-    # Remove duplicates
-    seen_drugs = set()
-    unique_recommendations = []
-    for rec in recommendations:
-        if rec['drug'].id not in seen_drugs:
-            seen_drugs.add(rec['drug'].id)
-            unique_recommendations.append(rec)
-    
+
+    all_drugs = Drug.objects.filter(is_active=True).select_related('category')
+
+    # Build a rich query from the prescription
+    query = combine_query(prescription)
+
+    # --- ML: TF-IDF + Cosine Similarity ---
+    ml_recommendations = tfidf_recommend(query, all_drugs, top_n=12) if query else []
+
+    # Fallback to popular drugs if ML returns nothing
+    if not ml_recommendations:
+        fallback = all_drugs.order_by('?')[:12]
+        ml_recommendations = [{
+            'drug': d,
+            'score': 0,
+            'match_type': 'popular',
+            'reason': 'Popular medicine in our pharmacy'
+        } for d in fallback]
+
+    # --- ML: Naive Bayes category prediction ---
+    predicted_categories = predict_drug_category(prescription.medical_conditions or "")
+
     # Save recommended drugs to prescription
-    if unique_recommendations:
-        prescription.recommended_drugs.set([rec['drug'] for rec in unique_recommendations[:10]])
+    if ml_recommendations:
+        prescription.recommended_drugs.set([r['drug'] for r in ml_recommendations])
         prescription.status = 'processing'
         prescription.save()
-    
+
     context = {
         'prescription': prescription,
-        'recommendations': unique_recommendations[:12],
-        'title': f'Medicine Recommendations - Prescription #{prescription.id}'
+        'recommendations': ml_recommendations,
+        'predicted_categories': predicted_categories,
+        'title': f'Medicine Recommendations - Prescription #{prescription.id}',
+        'ml_enabled': True,
     }
     return render(request, 'drugs/prescription_recommendations.html', context)
 
@@ -788,3 +778,80 @@ def prescription_detail(request, prescription_id):
         'title': f'Prescription #{prescription.id} Details'
     }
     return render(request, 'drugs/prescription_detail.html', context)
+
+
+def create_order(request, drug_id):
+    """Create a Razorpay order for a drug purchase"""
+    drug = get_object_or_404(Drug, id=drug_id, is_active=True)
+    client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
+
+    amount = int(drug.price * 100)  # Razorpay expects paise
+    order_data = {
+        'amount': amount,
+        'currency': 'INR',
+        'receipt': f'drug_{drug.id}',
+        'notes': {'drug_name': drug.name}
+    }
+    order = client.order.create(data=order_data)
+
+    context = {
+        'drug': drug,
+        'order': order,
+        'razorpay_key': settings.RAZORPAY_KEY_ID,
+        'amount': amount,
+    }
+    return render(request, 'drugs/checkout.html', context)
+
+
+@csrf_exempt
+def payment_success(request):
+    """Verify Razorpay payment signature and confirm order"""
+    if request.method == 'POST':
+        client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
+        params = {
+            'razorpay_order_id': request.POST.get('razorpay_order_id'),
+            'razorpay_payment_id': request.POST.get('razorpay_payment_id'),
+            'razorpay_signature': request.POST.get('razorpay_signature'),
+        }
+        try:
+            client.utility.verify_payment_signature(params)
+            drug_id = request.POST.get('drug_id')
+            cart_order = request.POST.get('cart_order')
+            if cart_order:
+                messages.success(request, 'Payment successful! Your order has been placed.')
+                return render(request, 'drugs/payment_success.html', {
+                    'drug': None,
+                    'payment_id': params['razorpay_payment_id'],
+                    'cart_order': True,
+                })
+            drug = get_object_or_404(Drug, id=drug_id)
+            messages.success(request, f'Payment successful! Order placed for {drug.name}.')
+            return render(request, 'drugs/payment_success.html', {
+                'drug': drug,
+                'payment_id': params['razorpay_payment_id']
+            })
+        except razorpay.errors.SignatureVerificationError:
+            messages.error(request, 'Payment verification failed. Please contact support.')
+            return redirect('drugs:drug_list')
+    return redirect('drugs:drug_list')
+
+
+import json
+
+def cart_view(request):
+    """Show cart page"""
+    return render(request, 'drugs/cart.html', {
+        'razorpay_key': settings.RAZORPAY_KEY_ID,
+    })
+
+
+@csrf_exempt
+def cart_create_order(request):
+    """Create a Razorpay order for the full cart"""
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        amount = int(data.get('amount', 0))
+        client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
+        order = client.order.create({'amount': amount, 'currency': 'INR', 'receipt': 'cart_order'})
+        return JsonResponse({'order_id': order['id'], 'amount': amount})
+    return JsonResponse({'error': 'invalid'}, status=400)

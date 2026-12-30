@@ -29,12 +29,12 @@
                         <span class="badge bg-success">25% OFF</span>
                     </div>
                     <div class="d-grid gap-2">
-                        <button class="btn btn-success btn-lg" onclick="addToCart({{ drug.id }}, '{{ drug.name|escapejs }}', this)">
+                        <button class="btn btn-success btn-lg" onclick="addToCartAndGo({{ drug.id }}, '{{ drug.name|escapejs }}', {{ drug.price }}, this)">
                             <i class="fas fa-cart-plus"></i> Add to Cart
                         </button>
-                        <a href="{% url 'drugs:upload_prescription' %}" class="btn btn-warning btn-lg text-dark fw-semibold">
+                        <button class="btn btn-warning btn-lg text-dark fw-semibold" onclick="buyNow({{ drug.id }}, '{{ drug.name|escapejs }}', {{ drug.price }})">
                             <i class="fas fa-bolt"></i> Buy Now
-                        </a>
+                        </button>
                         <button class="btn btn-outline-success">
                             <i class="fas fa-heart"></i> Add to Wishlist
                         </button>

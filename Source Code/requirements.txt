@@ -1,4 +1,5 @@
 # Drug Analyzer System - Python Dependencies
+# This file lists all required Python packages for the application
 # Install using: pip install -r requirements.txt
 
 # Web Framework
@@ -14,5 +15,5 @@ crispy-bootstrap5>=0.7
 # Environment Variable Management
 python-decouple>=3.8
 
-# Static file serving for production
-whitenoise==6.6.0
+# Payment Gateway
+razorpay==2.0.1

@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Symptom Checker - AI Drug Recommendation{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Header -->
+  <div class="text-center mb-5">
+    <div class="mb-3">
+      <span class="badge bg-success px-3 py-2 fs-6">
+        <i class="fas fa-brain me-2"></i>Powered by Naive Bayes ML
+      </span>
+    </div>
+    <h1 class="fw-bold">🩺 AI Symptom Checker</h1>
+    <p class="text-muted fs-5">Describe your symptoms and our ML model predicts the best drug categories for you.</p>
+  </div>
+
+  <!-- Input Form -->
+  <div class="row justify-content-center mb-5">
+    <div class="col-lg-8">
+      <div class="card shadow border-0">
+        <div class="card-body p-4">
+          <form method="POST">
+            {% csrf_token %}
+            <label class="form-label fw-semibold fs-5">
+              <i class="fas fa-stethoscope me-2 text-success"></i>Describe Your Symptoms
+            </label>
+            <textarea
+              name="symptoms"
+              class="form-control form-control-lg mb-3"
+              rows="4"
+              placeholder="e.g. fever, headache, joint pain, high blood pressure, difficulty breathing..."
+              required
+            >{{ symptom_input }}</textarea>
+            <div class="d-grid">
+              <button type="submit" class="btn btn-success btn-lg">
+                <i class="fas fa-robot me-2"></i>Analyze Symptoms with AI
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if predicted_categories %}
+
+  <!-- ML Predictions -->
+  <div class="row justify-content-center mb-5">
+    <div class="col-lg-10">
+      <h4 class="fw-bold mb-3">
+        <i class="fas fa-chart-bar me-2 text-primary"></i>
+        Predicted Drug Categories
+        <small class="text-muted fs-6 ms-2">(Naive Bayes Classifier)</small>
+      </h4>
+      <div class="row g-3">
+        {% for pred in predicted_categories %}
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm h-100 text-center
+            {% if forloop.first %}border-start border-4 border-success{% endif %}"
+            style="min-height: 160px;">
+            <div class="card-body d-flex flex-column justify-content-between py-3">
+              <!-- Badge row — always present, hidden if not first -->
+              <div style="min-height: 28px;" class="mb-1">
+                {% if forloop.first %}
+                  <span class="badge bg-success">Best Match</span>
+                {% endif %}
+              </div>
+              <h5 class="fw-bold text-success mb-2">{{ pred.category }}</h5>
+              <div class="my-2">
+                <div class="progress" style="height: 10px;">
+                  <div class="progress-bar bg-success" style="width: {{ pred.confidence }}%"></div>
+                </div>
+              </div>
+              <p class="text-muted mb-0 small">Confidence: <strong>{{ pred.confidence }}%</strong></p>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recommended Drugs -->
+  {% if recommended_drugs %}
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <h4 class="fw-bold mb-3">
+        <i class="fas fa-pills me-2 text-warning"></i>
+        Recommended Medicines
+        <small class="text-muted fs-6 ms-2">(Based on top prediction)</small>
+      </h4>
+      <div class="row g-3">
+        {% for drug in recommended_drugs %}
+        <div class="col-md-6 col-lg-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-3">
+              <span class="badge bg-info text-dark mb-2">{{ drug.category.name }}</span>
+              <h6 class="fw-bold">{{ drug.name }}</h6>
+              {% if drug.generic_name %}
+                <small class="text-muted d-block mb-1">Generic: {{ drug.generic_name }}</small>
+              {% endif %}
+              {% if drug.strength %}
+                <small class="text-muted d-block mb-2">Strength: {{ drug.strength }}</small>
+              {% endif %}
+              <p class="text-muted small">{{ drug.indication|truncatechars:80 }}</p>
+              <a href="{% url 'drugs:drug_detail' drug.id %}" class="btn btn-outline-success btn-sm w-100">
+                View Details
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% elif symptom_input %}
+  <div class="alert alert-warning text-center">
+    <i class="fas fa-exclamation-triangle me-2"></i>
+    No predictions found. Try describing your symptoms in more detail.
+  </div>
+  {% endif %}
+
+  <!-- Info Box -->
+  <div class="row justify-content-center mt-5">
+    <div class="col-lg-8">
+      <div class="alert alert-info border-0 shadow-sm">
+        <h6 class="fw-bold"><i class="fas fa-info-circle me-2"></i>How This Works</h6>
+        <ul class="mb-0 small">
+          <li><strong>Naive Bayes Classifier</strong> — trained on pharmaceutical symptom-category mappings</li>
+          <li>Predicts the top 3 most relevant drug categories with confidence scores</li>
+          <li>Recommends actual medicines from the database based on the top category</li>
+          <li>⚠️ Always consult a doctor before taking any medication.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

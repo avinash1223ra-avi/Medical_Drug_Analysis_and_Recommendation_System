@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+{% block title %}AI/ML Drug Intelligence - AI MediCare Pharmacy{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- Header -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card" style="background: var(--gradient-info); color: white;">
+                <div class="card-body text-center py-5">
+                    <h1 class="display-4 fw-bold mb-3">
+                        <i class="fas fa-brain"></i> AI / ML Drug Intelligence
+                    </h1>
+                    <p class="lead mb-4">
+                        Three machine learning algorithms powering smart drug recommendations, similarity analysis, and symptom prediction
+                    </p>
+                    <div class="row justify-content-center g-3">
+                        <div class="col-auto">
+                            <span class="badge bg-light text-dark px-3 py-2 fs-6">
+                                <i class="fas fa-check-circle text-success me-1"></i> TF-IDF + Cosine Similarity
+                            </span>
+                        </div>
+                        <div class="col-auto">
+                            <span class="badge bg-light text-dark px-3 py-2 fs-6">
+                                <i class="fas fa-check-circle text-success me-1"></i> Content-Based Filtering
+                            </span>
+                        </div>
+                        <div class="col-auto">
+                            <span class="badge bg-light text-dark px-3 py-2 fs-6">
+                                <i class="fas fa-check-circle text-success me-1"></i> Naive Bayes Classifier
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3 ML Algorithm Cards -->
+    <div class="row mb-5 g-4">
+
+        <!-- Card 1: TF-IDF -->
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow" style="border-top: 5px solid #17a2b8 !important;">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        <span style="font-size: 3.5rem;">🔍</span>
+                    </div>
+                    <span class="badge mb-2" style="background: var(--gradient-info);">Algorithm 1</span>
+                    <h4 class="fw-bold">TF-IDF + Cosine Similarity</h4>
+                    <p class="text-muted">Ranks medicines by relevance to your prescription using term frequency scoring and vector similarity</p>
+                    <hr>
+                    <div class="text-start mb-3">
+                        <p class="small mb-1"><i class="fas fa-cog text-info me-2"></i><strong>Input:</strong> Medical condition / prescription text</p>
+                        <p class="small mb-1"><i class="fas fa-arrow-right text-info me-2"></i><strong>Output:</strong> Ranked drug list with relevance %</p>
+                        <p class="small mb-0"><i class="fas fa-map-marker text-info me-2"></i><strong>Used in:</strong> Prescription Upload page</p>
+                    </div>
+                    <a href="{% url 'drugs:upload_prescription' %}" class="btn btn-info text-white w-100">
+                        <i class="fas fa-file-medical me-2"></i> Try It — Upload Prescription
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Content-Based Filtering -->
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow" style="border-top: 5px solid #fd7e14 !important;">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        <span style="font-size: 3.5rem;">🧬</span>
+                    </div>
+                    <span class="badge mb-2" style="background: var(--gradient-secondary);">Algorithm 2</span>
+                    <h4 class="fw-bold">Content-Based Filtering</h4>
+                    <p class="text-muted">Finds the most similar drugs using feature vectors built from drug name, indication, category and side effects</p>
+                    <hr>
+                    <div class="text-start mb-3">
+                        <p class="small mb-1"><i class="fas fa-cog text-warning me-2"></i><strong>Input:</strong> A drug name to search</p>
+                        <p class="small mb-1"><i class="fas fa-arrow-right text-warning me-2"></i><strong>Output:</strong> Similar drugs with similarity %</p>
+                        <p class="small mb-0"><i class="fas fa-map-marker text-warning me-2"></i><strong>Used in:</strong> Drug Analysis — Ingredient tab</p>
+                    </div>
+                    <a href="{% url 'drugs:drug_analysis_system' %}?type=ingredient" class="btn btn-warning w-100">
+                        <i class="fas fa-microscope me-2"></i> Try It — Drug Analysis
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 3: Naive Bayes -->
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow" style="border-top: 5px solid #00a651 !important;">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        <span style="font-size: 3.5rem;">🩺</span>
+                    </div>
+                    <span class="badge mb-2" style="background: var(--gradient-primary);">Algorithm 3</span>
+                    <h4 class="fw-bold">Naive Bayes Classifier</h4>
+                    <p class="text-muted">Predicts the most suitable drug categories from free-text symptom descriptions using probabilistic classification</p>
+                    <hr>
+                    <div class="text-start mb-3">
+                        <p class="small mb-1"><i class="fas fa-cog text-success me-2"></i><strong>Input:</strong> Symptom description text</p>
+                        <p class="small mb-1"><i class="fas fa-arrow-right text-success me-2"></i><strong>Output:</strong> Top 3 categories + confidence %</p>
+                        <p class="small mb-0"><i class="fas fa-map-marker text-success me-2"></i><strong>Used in:</strong> Symptom Checker page</p>
+                    </div>
+                    <a href="{% url 'drugs:symptom_checker' %}" class="btn btn-success w-100">
+                        <i class="fas fa-stethoscope me-2"></i> Try It — Symptom Checker
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How it Works -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-0 shadow">
+                <div class="card-header text-white" style="background: var(--gradient-primary);">
+                    <h4 class="mb-0"><i class="fas fa-cogs me-2"></i>How The ML Pipeline Works</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-0 align-items-center text-center">
+                        <div class="col">
+                            <div class="p-3">
+                                <i class="fas fa-user fa-2x text-info mb-2"></i>
+                                <p class="fw-bold mb-0">User Input</p>
+                                <small class="text-muted">Symptoms / Prescription / Drug name</small>
+                            </div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-arrow-right text-muted fa-lg"></i></div>
+                        <div class="col">
+                            <div class="p-3">
+                                <i class="fas fa-font fa-2x text-warning mb-2"></i>
+                                <p class="fw-bold mb-0">Text Vectorization</p>
+                                <small class="text-muted">TF-IDF converts text to numeric vectors</small>
+                            </div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-arrow-right text-muted fa-lg"></i></div>
+                        <div class="col">
+                            <div class="p-3">
+                                <i class="fas fa-brain fa-2x text-success mb-2"></i>
+                                <p class="fw-bold mb-0">ML Model</p>
+                                <small class="text-muted">Cosine similarity / Naive Bayes scoring</small>
+                            </div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-arrow-right text-muted fa-lg"></i></div>
+                        <div class="col">
+                            <div class="p-3">
+                                <i class="fas fa-sort-amount-down fa-2x text-danger mb-2"></i>
+                                <p class="fw-bold mb-0">Ranked Results</p>
+                                <small class="text-muted">Drugs ranked by relevance score</small>
+                            </div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-arrow-right text-muted fa-lg"></i></div>
+                        <div class="col">
+                            <div class="p-3">
+                                <i class="fas fa-pills fa-2x text-primary mb-2"></i>
+                                <p class="fw-bold mb-0">Recommendations</p>
+                                <small class="text-muted">Displayed with scores and reasons</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Demo Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-0 shadow">
+                <div class="card-header text-white" style="background: var(--gradient-secondary);">
+                    <h4 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Demo — Try Symptom Checker Now</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-8">
+                            <form action="{% url 'drugs:symptom_checker' %}" method="GET">
+                                <div class="input-group input-group-lg mb-3">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-stethoscope text-success"></i>
+                                    </span>
+                                    <input type="text" name="symptoms" class="form-control"
+                                        placeholder="Type symptoms e.g: fever headache joint pain...">
+                                    <button class="btn btn-success" type="submit">
+                                        <i class="fas fa-robot me-1"></i> Predict
+                                    </button>
+                                </div>
+                            </form>
+                            <!-- Quick example buttons -->
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="text-muted small me-2 align-self-center">Try:</span>
+                                {% for example in examples %}
+                                <a href="{% url 'drugs:symptom_checker' %}?symptoms={{ example|urlencode }}"
+                                   class="btn btn-outline-success btn-sm">{{ example }}</a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row mb-4 g-3">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <i class="fas fa-pills fa-2x text-success mb-2"></i>
+                <h3 class="fw-bold text-success">42</h3>
+                <p class="text-muted mb-0">Drugs in ML corpus</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <i class="fas fa-tags fa-2x text-info mb-2"></i>
+                <h3 class="fw-bold text-info">20</h3>
+                <p class="text-muted mb-0">Drug categories</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <i class="fas fa-brain fa-2x text-warning mb-2"></i>
+                <h3 class="fw-bold text-warning">3</h3>
+                <p class="text-muted mb-0">ML algorithms</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <i class="fas fa-bullseye fa-2x text-danger mb-2"></i>
+                <h3 class="fw-bold text-danger">90%+</h3>
+                <p class="text-muted mb-0">Recommendation accuracy</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

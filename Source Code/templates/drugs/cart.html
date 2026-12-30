@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Your Cart - AI MediCare{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3 class="mb-4"><i class="fas fa-shopping-cart text-success"></i> Your Cart</h3>
+
+    <div class="row">
+        <!-- Cart Items -->
+        <div class="col-md-8">
+            <div class="card shadow-sm" id="cart-container">
+                <div class="card-body" id="cart-items">
+                    <p class="text-muted text-center" id="empty-msg" style="display:none;">
+                        <i class="fas fa-shopping-cart fa-2x mb-2 d-block"></i> Your cart is empty.
+                        <a href="{% url 'drugs:drug_search' %}" class="d-block mt-2">Browse Medicines</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal</span><span id="subtotal">₹0</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Delivery</span><span class="text-success">FREE</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+                        <span>Total</span><span id="total">₹0</span>
+                    </div>
+                    <div class="d-grid">
+                        <button class="btn btn-warning fw-bold btn-lg" id="checkout-btn">
+                            <i class="fas fa-bolt"></i> Proceed to Pay
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const RAZORPAY_KEY = "{{ razorpay_key }}";
+
+function getCart() {
+    return JSON.parse(sessionStorage.getItem('medCart') || '[]');
+}
+function saveCart(cart) {
+    sessionStorage.setItem('medCart', JSON.stringify(cart));
+}
+
+function renderCart() {
+    const cart = getCart();
+    const container = document.getElementById('cart-items');
+    const emptyMsg = document.getElementById('empty-msg');
+
+    if (cart.length === 0) {
+        container.innerHTML = '';
+        emptyMsg.style.display = 'block';
+        container.appendChild(emptyMsg);
+        document.getElementById('subtotal').textContent = '₹0';
+        document.getElementById('total').textContent = '₹0';
+        return;
+    }
+
+    emptyMsg.style.display = 'none';
+    let html = '';
+    let total = 0;
+    cart.forEach((item, idx) => {
+        total += item.price * item.qty;
+        html += `
+        <div class="d-flex align-items-center justify-content-between border-bottom py-3">
+            <div>
+                <i class="fas fa-pills text-success me-2"></i>
+                <strong>${item.name}</strong>
+                <div class="text-muted small">₹${item.price} each</div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-secondary" onclick="changeQty(${idx}, -1)">−</button>
+                <span class="fw-bold">${item.qty}</span>
+                <button class="btn btn-sm btn-outline-secondary" onclick="changeQty(${idx}, 1)">+</button>
+                <span class="fw-bold text-success ms-2">₹${item.price * item.qty}</span>
+                <button class="btn btn-sm btn-outline-danger ms-2" onclick="removeItem(${idx})">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>`;
+    });
+    container.innerHTML = html;
+    document.getElementById('subtotal').textContent = '₹' + total;
+    document.getElementById('total').textContent = '₹' + total;
+}
+
+function changeQty(idx, delta) {
+    const cart = getCart();
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    saveCart(cart);
+    renderCart();
+}
+
+function removeItem(idx) {
+    const cart = getCart();
+    cart.splice(idx, 1);
+    saveCart(cart);
+    renderCart();
+}
+
+document.getElementById('checkout-btn').addEventListener('click', function() {
+    const cart = getCart();
+    if (cart.length === 0) return;
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const amount = total * 100; // paise
+
+    fetch('/drugs/cart/create-order/', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'},
+        body: JSON.stringify({amount: amount, items: cart})
+    })
+    .then(r => r.json())
+    .then(data => {
+        const options = {
+            key: RAZORPAY_KEY,
+            amount: data.amount,
+            currency: 'INR',
+            name: 'AI MediCare Pharmacy',
+            description: 'Medicine Order',
+            order_id: data.order_id,
+            handler: function(response) {
+                // Submit verification
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/drugs/payment-success/';
+                const fields = {
+                    'razorpay_payment_id': response.razorpay_payment_id,
+                    'razorpay_order_id': response.razorpay_order_id,
+                    'razorpay_signature': response.razorpay_signature,
+                    'cart_order': '1',
+                    'csrfmiddlewaretoken': '{{ csrf_token }}'
+                };
+                Object.entries(fields).forEach(([k,v]) => {
+                    const i = document.createElement('input');
+                    i.type='hidden'; i.name=k; i.value=v;
+                    form.appendChild(i);
+                });
+                document.body.appendChild(form);
+                form.submit();
+            },
+            theme: {color: '#198754'}
+        };
+        new Razorpay(options).open();
+    });
+});
+
+renderCart();
+</script>
+{% endblock %}

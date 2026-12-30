@@ -41,24 +41,24 @@
             background: var(--gradient-primary);
             box-shadow: var(--shadow-medium);
             backdrop-filter: blur(10px);
-            padding-top: 6px;
-            padding-bottom: 6px;
+            padding-top: 3px;
+            padding-bottom: 3px;
         }
         
         .navbar-brand {
             font-weight: bold;
-            font-size: 1.1rem;
+            font-size: 0.95rem;
             color: white !important;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
         }
         
         .brand-text-reveal {
             display: inline-block;
-            min-width: 160px;
+            min-width: 130px;
             font-weight: bold;
-            font-size: 1.1rem;
+            font-size: 0.95rem;
         }
         
         .brand-text-reveal .letter {
@@ -82,45 +82,62 @@
         .navbar-nav .nav-link {
             color: white !important;
             font-weight: 500;
-            margin: 0 8px;
-            transition: color 0.3s;
-            padding: 8px 14px !important;
-            font-size: 0.75rem;
+            margin: 0;
+            transition: all 0.3s;
+            padding: 4px 6px !important;
+            font-size: 0.65rem;
             display: inline-flex !important;
             flex-direction: column;
             align-items: center;
-            gap: 7px;
+            gap: 3px;
             white-space: nowrap;
             text-align: center;
-            min-width: 62px;
+            min-width: 50px;
         }
         
         .navbar-nav .nav-link i {
-            font-size: 1.2rem;
+            font-size: 1rem;
             display: block;
             margin-bottom: 0;
         }
         
         .navbar-nav .nav-link span {
             display: block;
-            font-size: 0.75rem;
-            line-height: 1.3;
+            font-size: 0.62rem;
+            line-height: 1.2;
         }
         
         /* Keep user profile link horizontal (not vertical) */
         .user-profile-link {
             flex-direction: row !important;
             min-width: auto !important;
-            gap: 8px !important;
+            gap: 5px !important;
+            padding: 3px 7px !important;
         }
         
         .user-profile-link i {
-            font-size: 1.2rem !important;
+            font-size: 0.95rem !important;
             margin-bottom: 0 !important;
         }
         
         .user-profile-link span {
             display: inline !important;
+        }
+        
+        /* Single row navbar — no gap between left and right groups */
+        .navbar-collapse {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+        }
+        .navbar-collapse .navbar-nav:first-child {
+            flex: 1 1 auto;
+            flex-wrap: nowrap;
+            justify-content: space-evenly;
+        }
+        .navbar-collapse .navbar-nav:last-child {
+            flex: 0 0 auto;
+            margin-left: 0 !important;
         }
         
         .navbar-nav .nav-link:hover {
@@ -399,11 +416,11 @@
         }
         
         .user-avatar {
-            margin-right: 5px;
+            margin-right: 4px;
         }
         
         .user-avatar i {
-            font-size: 1rem;
+            font-size: 0.9rem;
             color: white;
         }
         
@@ -411,25 +428,25 @@
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            margin-right: 4px;
+            margin-right: 3px;
         }
         
         .user-name {
             color: white !important;
             font-weight: 600;
-            font-size: 0.72rem;
+            font-size: 0.65rem;
             line-height: 1.1;
         }
         
         .user-role {
             color: rgba(255, 255, 255, 0.8) !important;
-            font-size: 0.62rem;
+            font-size: 0.58rem;
             line-height: 1;
         }
         
         .dropdown-arrow {
             color: rgba(255, 255, 255, 0.8);
-            font-size: 0.7rem;
+            font-size: 0.62rem;
             transition: transform 0.3s ease;
         }
         
@@ -784,7 +801,7 @@
             </button>
             
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
+                <ul class="navbar-nav align-items-center">
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'drugs:drug_list' %}">
                             <i class="fas fa-home"></i>
@@ -801,6 +818,12 @@
                         <a class="nav-link" href="{% url 'drugs:drug_analysis_system' %}">
                             <i class="fas fa-microscope"></i>
                             <span>Drug<br>Analysis</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'drugs:ml_dashboard' %}">
+                            <i class="fas fa-brain"></i>
+                            <span>AI/ML<br>Features</span>
                         </a>
                     </li>
                     <li class="nav-item">
@@ -840,8 +863,7 @@
                     {% endif %}
                 </ul>
                 
-                <ul class="navbar-nav">
-                    <!-- Cart Icon -->
+                <ul class="navbar-nav align-items-center">
                     <li class="nav-item cart-nav-item">
                         <a class="nav-link" href="#" title="My Cart" onclick="showCartSummary(event)">
                             <i class="fas fa-shopping-cart"></i>
@@ -1377,31 +1399,46 @@
             updateCartBadge(cart.length);
         }
 
-        function addToCart(id, name, btn) {
+        function addToCart(id, name, btn, price) {
+            price = price || 299;
             const cart = getCart();
             const existing = cart.find(i => i.id === id);
             if (existing) {
                 existing.qty += 1;
             } else {
-                cart.push({ id, name, price: 299, qty: 1 });
+                cart.push({ id, name, price: price, qty: 1 });
             }
             saveCart(cart);
 
-            // Button feedback
-            const original = btn.innerHTML;
-            btn.innerHTML = '<i class="fas fa-check"></i> Added!';
-            btn.disabled = true;
-            setTimeout(() => {
-                btn.innerHTML = original;
-                btn.disabled = false;
-            }, 1500);
+            if (btn) {
+                const original = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Added!';
+                btn.disabled = true;
+                setTimeout(() => { btn.innerHTML = original; btn.disabled = false; }, 1500);
+            }
 
-            // Show toast
             const toast = document.getElementById('cartToast');
-            document.getElementById('cartToastMsg').textContent = name + ' — ₹299';
+            document.getElementById('cartToastMsg').textContent = name + ' — ₹' + price;
             toast.style.display = 'block';
             clearTimeout(window._cartToastTimer);
             window._cartToastTimer = setTimeout(() => toast.style.display = 'none', 3000);
+        }
+
+        // Add to cart then go to cart page
+        function addToCartAndGo(id, name, price, btn) {
+            addToCart(id, name, btn, price);
+            setTimeout(() => { window.location.href = '/drugs/cart/'; }, 400);
+        }
+
+        // Buy Now: add 1 item and go straight to cart
+        function buyNow(id, name, price) {
+            const cart = getCart();
+            const existing = cart.find(i => i.id === id);
+            if (!existing) {
+                cart.push({ id, name, price: price, qty: 1 });
+                saveCart(cart);
+            }
+            window.location.href = '/drugs/cart/';
         }
 
         function updateCartBadge(count) {
@@ -1424,11 +1461,7 @@
                 alert('Your cart is empty. Add some medicines first!');
                 return;
             }
-            const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-            const items = cart.map(i => `• ${i.name} x${i.qty} — ₹${i.price * i.qty}`).join('\n');
-            if (confirm(`Cart Summary:\n\n${items}\n\nTotal: ₹${total}\n\nProceed to checkout?`)) {
-                window.location.href = '/drugs/upload-prescription/';
-            }
+            window.location.href = '/drugs/cart/';
         }
     </script>
 

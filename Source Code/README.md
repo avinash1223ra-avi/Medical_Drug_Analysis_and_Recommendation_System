@@ -398,6 +398,10 @@ For questions, issues, or support:
 - **Drug Database**: `http://127.0.0.1:8000/drugs/`
 - **Drug Analysis**: `http://127.0.0.1:8000/drugs/analysis-system/`
 
+### AI / ML Features
+- **ML Dashboard**: `http://127.0.0.1:8000/drugs/ml/`
+- **Symptom Checker**: `http://127.0.0.1:8000/drugs/symptom-checker/`
+
 ### Prescription System
 - **Upload Prescription**: `http://127.0.0.1:8000/drugs/upload-prescription/`
 - **My Prescriptions**: `http://127.0.0.1:8000/drugs/my-prescriptions/`
@@ -417,11 +421,14 @@ For questions, issues, or support:
 ## 🆕 Recent Updates
 
 ### Latest Features (2024-2026)
+- ✅ **ML Engine**: TF-IDF + Cosine Similarity, Content-Based Filtering, Naive Bayes Classifier
+- ✅ **AI/ML Dashboard**: Dedicated page at `/drugs/ml/` showcasing all 3 algorithms
+- ✅ **Symptom Checker**: Naive Bayes-powered drug category prediction from symptoms
 - ✅ **Prescription Upload System**: AI-powered medicine recommendations
 - ✅ **Health Question Routing**: Smart email/WhatsApp integration
 - ✅ **Ngrok Integration**: External access for demos and mobile testing
 - ✅ **Status Tracking**: Real-time prescription status monitoring
-- ✅ **Enhanced UI**: Improved navigation and user experience
+- ✅ **Enhanced UI**: Compact navbar, improved navigation and user experience
 - ✅ **Quiz System**: 10 questions per module with timer
 - ✅ **Progress Tracking**: Dynamic progress indicators
 - ✅ **Mobile Responsive**: Optimized for all device sizes
